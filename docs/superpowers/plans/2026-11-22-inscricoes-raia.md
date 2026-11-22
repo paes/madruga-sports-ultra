@@ -1464,21 +1464,23 @@ Expected: `(1122, 1402)` e um arquivo com algo entre 150 e 450 KB. Se o PNG não
 <meta property="og:type" content="website">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<meta name="theme-color" content="#072a4a">
+<meta name="theme-color" content="#01314b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  /* Paleta tirada da arte de divulgação. Quando chegarem as cores oficiais,
-     basta trocar aqui. */
+  /* Paleta oficial do evento: amostrada da arte de divulgação
+     (assets/arte-raia.jpg). Faixa da data = --laranja, "EM GAROPABA" =
+     --laranja-claro, fundo do cartaz = --oceano, céu = --ceu. */
   :root{
-    --abismo:#04121f;
-    --oceano:#072a4a;
-    --mar:#0b3a63;
-    --linha:#1d4b75;
-    --laranja:#f26a1b;
-    --laranja-claro:#ff8a2a;
-    --brilho:#ffc46b;
+    --abismo:#012236;
+    --oceano:#01314b;
+    --mar:#0a4a74;
+    --ceu:#0b689f;
+    --linha:#1a5a86;
+    --laranja:#f96203;
+    --laranja-claro:#fb9a14;
+    --brilho:#ffd27a;
     --espuma:#eef5fb;
     --nevoa:#9fb7cc;
     --ok:#34d399;
@@ -1494,7 +1496,7 @@ Expected: `(1122, 1402)` e um arquivo com algo entre 150 e 450 KB. Se o PNG não
   .oculto{display:none !important;}
 
   /* ---------- topo ---------- */
-  .topo{position:sticky; top:0; z-index:40; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 16px; background:rgba(4,18,31,.88); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-bottom:1px solid var(--linha);}
+  .topo{position:sticky; top:0; z-index:40; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 16px; background:rgba(1,34,54,.88); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-bottom:1px solid var(--linha);}
   .marca{display:flex; align-items:center; gap:10px; color:inherit; text-decoration:none; min-width:0;}
   .marca img{width:36px; height:36px; border-radius:50%; flex:none;}
   .marca span{font-family:'Barlow Condensed',sans-serif; font-style:italic; font-weight:700; text-transform:uppercase; letter-spacing:.06em; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
@@ -1512,8 +1514,8 @@ Expected: `(1122, 1402)` e um arquivo com algo entre 150 e 450 KB. Se o PNG não
 
   /* ---------- hero ---------- */
   .hero{padding:48px 0 64px; background:
-      radial-gradient(1100px 520px at 85% -10%, rgba(255,138,42,.20), transparent 60%),
-      radial-gradient(900px 520px at -10% 110%, rgba(11,58,99,.95), transparent 70%),
+      radial-gradient(1100px 520px at 85% -10%, rgba(251,154,20,.20), transparent 60%),
+      radial-gradient(900px 520px at -10% 110%, rgba(11,104,159,.55), transparent 70%),
       linear-gradient(180deg, var(--oceano), var(--abismo));}
   .hero-grid{display:grid; grid-template-columns:1.15fr .85fr; gap:40px; align-items:center;}
   .kicker{display:flex; align-items:center; gap:12px; margin:0; font-family:'Barlow Condensed',sans-serif; font-style:italic; font-weight:700; text-transform:uppercase; letter-spacing:.14em; font-size:clamp(16px,2.4vw,22px);}
@@ -1551,9 +1553,9 @@ Expected: `(1122, 1402)` e um arquivo com algo entre 150 e 450 KB. Se o PNG não
   @media (max-width:480px){ .agenda li{grid-template-columns:1fr; gap:2px;} }
 
   .estrutura{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; list-style:none; padding:0; margin:0;}
-  .estrutura li{padding:18px; border:1px solid var(--linha); border-radius:var(--raio); background:rgba(11,58,99,.35); line-height:1.5; font-size:14.5px; color:var(--nevoa);}
+  .estrutura li{padding:18px; border:1px solid var(--linha); border-radius:var(--raio); background:rgba(10,74,116,.35); line-height:1.5; font-size:14.5px; color:var(--nevoa);}
   .estrutura strong{display:block; margin-bottom:4px; color:var(--espuma); font-size:15.5px;}
-  .aviso{margin-top:24px; padding:18px 20px; border-left:4px solid var(--laranja); border-radius:0 var(--raio) var(--raio) 0; background:rgba(242,106,27,.08); line-height:1.6;}
+  .aviso{margin-top:24px; padding:18px 20px; border-left:4px solid var(--laranja); border-radius:0 var(--raio) var(--raio) 0; background:rgba(249,98,3,.08); line-height:1.6;}
   .apoio{margin-top:24px; color:var(--nevoa); font-size:14px; line-height:1.7;}
 
   /* ---------- formulário ---------- */
@@ -1570,9 +1572,9 @@ Expected: `(1122, 1402)` e um arquivo com algo entre 150 e 450 KB. Se o PNG não
   .opcao-prova input{position:absolute; opacity:0; pointer-events:none;}
   .opcao-prova span{display:block; height:100%; padding:14px; border:1px solid var(--linha); border-radius:12px; background:var(--abismo); font-weight:600; line-height:1.3; cursor:pointer; transition:border-color .15s, background .15s;}
   .opcao-prova small{display:block; margin-top:3px; color:var(--nevoa); font-weight:500;}
-  .opcao-prova input:checked + span{border-color:var(--laranja); background:rgba(242,106,27,.12); box-shadow:inset 0 0 0 1px var(--laranja);}
+  .opcao-prova input:checked + span{border-color:var(--laranja); background:rgba(249,98,3,.12); box-shadow:inset 0 0 0 1px var(--laranja);}
   .opcao-prova input:focus-visible + span{outline:2px solid var(--brilho); outline-offset:2px;}
-  .atleta{margin-bottom:12px; padding:16px; border:1px solid var(--linha); border-radius:12px; background:rgba(4,18,31,.5);}
+  .atleta{margin-bottom:12px; padding:16px; border:1px solid var(--linha); border-radius:12px; background:rgba(1,34,54,.5);}
   .atleta h4{margin:0 0 12px; font-family:'Barlow Condensed',sans-serif; font-style:italic; font-weight:700; text-transform:uppercase; letter-spacing:.02em; font-size:20px;}
   .atleta h4 em{color:var(--laranja-claro); font-style:inherit;}
   .declaro{display:flex; gap:12px; align-items:flex-start; margin:18px 0; line-height:1.5; cursor:pointer;}
@@ -1604,7 +1606,7 @@ Expected: `(1122, 1402)` e um arquivo com algo entre 150 e 450 KB. Se o PNG não
   .equipe-bloco .inscritos li{padding:7px 0 7px 12px;}
   .selo{flex:none; padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;}
   .selo.ok{background:rgba(52,211,153,.14); color:var(--ok);}
-  .selo.pend{background:rgba(255,196,107,.14); color:var(--brilho);}
+  .selo.pend{background:rgba(255,210,122,.14); color:var(--brilho);}
   .selo.isento{background:rgba(159,183,204,.16); color:var(--nevoa);}
   .vazio{color:var(--nevoa); padding:12px 0;}
 
@@ -2492,7 +2494,7 @@ Substituir `</style>` por:
 
 ```css
   /* ---------- banner do evento da raia ---------- */
-  .banner-raia{display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 10px; padding:10px 16px; background:linear-gradient(90deg,#072a4a,#0b3a63); border-bottom:2px solid var(--ember); color:var(--paper); font-size:14px; line-height:1.4; text-align:center; text-decoration:none;}
+  .banner-raia{display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 10px; padding:10px 16px; background:linear-gradient(90deg,#01314b,#0b689f); border-bottom:2px solid var(--ember); color:var(--paper); font-size:14px; line-height:1.4; text-align:center; text-decoration:none;}
   .banner-raia:hover strong{text-decoration:underline;}
   .banner-raia-tag{padding:2px 8px; border-radius:999px; background:var(--ember); color:#fff; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase;}
   .banner-raia strong{color:var(--gold);}
