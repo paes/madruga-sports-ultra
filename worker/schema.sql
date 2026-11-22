@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS equipes (
 );
 
 -- Uma linha por atleta. Em prova individual, equipe_id e ordem ficam NULL.
+-- coberto_por aponta para a primeira inscrição da mesma pessoa: R$ 80 é por pessoa no evento todo
 CREATE TABLE IF NOT EXISTS inscricoes (
   id              INTEGER PRIMARY KEY AUTOINCREMENT,
   prova           TEXT    NOT NULL,
@@ -44,6 +45,7 @@ CREATE TABLE IF NOT EXISTS inscricoes (
   origem          TEXT    NOT NULL,
   whats           TEXT    NOT NULL,
   valor_centavos  INTEGER NOT NULL,
+  coberto_por     INTEGER REFERENCES inscricoes(id),
   pago            INTEGER NOT NULL DEFAULT 0,
   criado_em       TEXT    NOT NULL
 );
