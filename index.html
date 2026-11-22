@@ -429,6 +429,11 @@
     display:inline-block; margin-bottom:24px; color:var(--fog); font-size:12.5px; text-decoration:none;
   }
   .admin-back:hover{color:var(--ember);}
+  /* ---------- banner do evento da raia ---------- */
+  .banner-raia{display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px 10px; padding:10px 16px; background:linear-gradient(90deg,#01314b,#0b689f); border-bottom:2px solid var(--ember); color:var(--paper); font-size:14px; line-height:1.4; text-align:center; text-decoration:none;}
+  .banner-raia:hover strong{text-decoration:underline;}
+  .banner-raia-tag{padding:2px 8px; border-radius:999px; background:var(--ember); color:#fff; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase;}
+  .banner-raia strong{color:var(--gold);}
 </style>
 </head>
 <body>
@@ -446,6 +451,8 @@
     <button type="button" class="nav-link" data-target="lista">Lista de pedidos</button>
   </nav>
 </header>
+
+<a class="banner-raia" href="/raia"><span class="banner-raia-tag">Novo evento</span><span>Inauguração da raia de águas abertas · Sábado, 05/12 · Deck Central</span><strong>Inscreva-se →</strong></a>
 
 <section class="hero">
   <span class="eyebrow">Assessoria Madruga Ultra · Garopaba/SC</span>

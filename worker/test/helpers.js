@@ -11,6 +11,8 @@ export async function aplicarSchema(db) {
 }
 
 export async function limparBanco(db) {
+  await db.prepare("DELETE FROM inscricoes").run();
+  await db.prepare("DELETE FROM equipes").run();
   await db.prepare("DELETE FROM pedidos").run();
   await db.prepare("DELETE FROM rate_limit").run();
 }

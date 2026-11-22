@@ -9,6 +9,10 @@ export const JANELA_MS = 60 * 60 * 1000;
 
 // Prefixo para separar as duas contagens dentro da mesma tabela.
 export const escopoLogin = (ipHash) => `login:${ipHash}`;
+// Inscrições têm limite próprio, maior que o de pedidos: um responsável pode
+// inscrever várias equipes da mesma rede (IFSC, assessoria) em sequência.
+export const LIMITE_INSCRICAO = 15;
+export const escopoInscricao = (ipHash) => `inscricao:${ipHash}`;
 
 // Guarda só o hash: o IP em si é dado pessoal e não precisa ser persistido.
 // Falha fechado se o secret não estiver configurado: sem sal, o hash de um IP

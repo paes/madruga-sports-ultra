@@ -165,10 +165,11 @@ Arquivo único autocontido, como o `index.html`: CSS no `<head>`, JS numa IIFE
 no final, a arte em `assets/arte-raia.jpg` (não embutida em base64, para a
 página ficar leve).
 
-**Visual:** puxado da arte de divulgação. Fundo azul-oceano escuro (~`#061a2e`
-→ `#0b3a63`), laranja de destaque (~`#f26a1b` / `#ff8a2a`), títulos brancos em
-itálico pesado, faixas laranja inclinadas como "SÁBADO • 05 DE DEZEMBRO". Cores
-em variáveis no `:root`, para trocar fácil quando chegarem as cores definitivas.
+**Visual:** a paleta oficial é a da arte de divulgação (confirmado pelo
+usuário), amostrada da imagem: azul do cartaz `#01314b` (fundo `#012236`, céu
+`#0b689f`), laranja da faixa `#f96203`, laranja do "EM GAROPABA" `#fb9a14`,
+brilho amarelado `#ffd27a`. Títulos brancos em itálico pesado, faixas laranja
+inclinadas como "SÁBADO • 05 DE DEZEMBRO". Cores em variáveis no `:root`.
 Mobile primeiro: o público abre pelo link do Instagram/WhatsApp.
 
 **Seções, em ordem:**
