@@ -430,6 +430,234 @@
   });
 
   // ---- formulario ----
+  const form = $('formInscricao');
+  const escolhaProva = $('escolhaProva');
+  const atletasEquipe = $('atletasEquipe');
+  const msgForm = $('msgForm');
+  const btnEnviar = $('btnEnviar');
+  let enviando = false;
+
+  if(Date.now() > PRAZO){
+    form.classList.add('oculto');
+    $('encerradas').classList.remove('oculto');
+  }
+
+  escolhaProva.innerHTML = Object.keys(PROVAS).map(function(codigo){
+    const p = PROVAS[codigo];
+    return '<label class="opcao-prova"><input type="radio" name="prova" value="' + esc(codigo) + '">' +
+      '<span>' + esc(p.nome) + '<small>' + esc(p.detalhe) + '</small></span></label>';
+  }).join('');
+
+  function provaAtual(){
+    const marcado = form.querySelector('input[name="prova"]:checked');
+    return marcado ? marcado.value : '';
+  }
+
+  function lerAtletasEquipe(){
+    return Array.prototype.map.call(atletasEquipe.querySelectorAll('.atleta'), function(div){
+      return {
+        nome: div.querySelector('.at-nome').value.trim(),
+        sexo: div.querySelector('.at-sexo').value,
+        nascimento: div.querySelector('.at-nasc').value
+      };
+    });
+  }
+
+  function lerAtletas(){
+    const prova = provaAtual();
+    if(!prova) return [];
+    if(PROVAS[prova].tipo === 'equipe') return lerAtletasEquipe();
+    return [{ nome: $('indNome').value.trim(), sexo: $('indSexo').value, nascimento: $('indNasc').value }];
+  }
+
+  // Remonta os 4 blocos preservando o que já foi digitado, para quem troca
+  // entre revezamento e aquathlon em equipe não perder tudo.
+  function montarAtletasEquipe(prova){
+    const ordem = PROVAS[prova].ordemSexo;
+    const anteriores = lerAtletasEquipe();
+    let html = '';
+    for(let i = 0; i < 4; i++){
+      const fixo = ordem ? ordem[i] : '';
+      const rotulo = ordem
+        ? (i + 1) + 'ª perna · <em>' + (fixo === 'F' ? 'Mulher' : 'Homem') + '</em>'
+        : 'Atleta <em>' + (i + 1) + '</em>';
+      const a = anteriores[i] || {};
+      html += '<div class="atleta">' +
+        '<h4>' + rotulo + '</h4>' +
+        '<div class="campo"><label for="atNome' + i + '">Nome completo</label>' +
+          '<input id="atNome' + i + '" class="at-nome" maxlength="80" value="' + esc(a.nome) + '"></div>' +
+        '<div class="linha2">' +
+          '<div class="campo"><label for="atSexo' + i + '">Sexo</label>' +
+            '<select id="atSexo' + i + '" class="at-sexo"' + (fixo ? ' disabled' : '') + '>' +
+              '<option value="">Selecione</option><option value="F">Feminino</option><option value="M">Masculino</option>' +
+            '</select></div>' +
+          '<div class="campo"><label for="atNasc' + i + '">Data de nascimento</label>' +
+            '<input id="atNasc' + i + '" class="at-nasc" type="date" min="1926-12-06" max="2014-12-05" value="' + esc(a.nascimento) + '"></div>' +
+        '</div>' +
+      '</div>';
+    }
+    atletasEquipe.innerHTML = html;
+    atletasEquipe.querySelectorAll('.at-sexo').forEach(function(sel, i){
+      sel.value = ordem ? ordem[i] : ((anteriores[i] && anteriores[i].sexo) || '');
+    });
+  }
+
+  function aoTrocarProva(){
+    const prova = provaAtual();
+    const emEquipe = !!prova && PROVAS[prova].tipo === 'equipe';
+    $('blocoIndividual').classList.toggle('oculto', !prova || emEquipe);
+    $('blocoEquipe').classList.toggle('oculto', !emEquipe);
+    $('blocoComum').classList.toggle('oculto', !prova);
+    $('declaroEquipe').classList.toggle('oculto', !emEquipe);
+    $('whatsLabel').textContent = emEquipe ? 'WhatsApp do responsável' : 'WhatsApp';
+    if(emEquipe) montarAtletasEquipe(prova);
+    atualizarResumo();
+  }
+
+  function atualizarResumo(){
+    const atletas = lerAtletas();
+    const resumo = $('resumo');
+    let barrado = false;
+    if(!atletas.length){
+      resumo.innerHTML = '';
+      btnEnviar.disabled = false;
+      return;
+    }
+    let total = 0;
+    const itens = atletas.map(function(a, i){
+      const nome = a.nome || (atletas.length > 1 ? 'Atleta ' + (i + 1) : 'Atleta');
+      const idade = a.nascimento ? idadeNoEvento(a.nascimento) : null;
+      if(idade === null || idade < 0 || idade > 100){
+        return '<li><span>' + esc(nome) + '</span><span>—</span></li>';
+      }
+      if(idade < 12){
+        barrado = true;
+        return '<li class="barrado"><span>' + esc(nome) + '</span><span>Menor de 12 anos: não pode participar</span></li>';
+      }
+      const valor = valorDe(idade);
+      total += valor;
+      return valor === 0
+        ? '<li class="isento"><span>' + esc(nome) + '</span><span>Isento (12–16 anos)</span></li>'
+        : '<li><span>' + esc(nome) + '</span><span>' + reais(valor) + '</span></li>';
+    });
+    resumo.innerHTML = '<ul>' + itens.join('') + '</ul>' +
+      '<div class="total"><span>Total</span><span>' + reais(total) + '</span></div>';
+    btnEnviar.disabled = barrado || enviando;
+  }
+
+  function mostrarMsg(texto, ehErro){
+    msgForm.textContent = texto;
+    msgForm.classList.toggle('erro', !!ehErro);
+  }
+
+  function validarCliente(prova, atletas, corpo){
+    if(!prova) return 'Escolha a prova.';
+    if(PROVAS[prova].tipo === 'equipe' && corpo.equipe.length < 2) return 'Informe o nome da equipe.';
+    for(let i = 0; i < atletas.length; i++){
+      const a = atletas[i];
+      const quem = atletas.length > 1 ? 'Atleta ' + (i + 1) : 'Atleta';
+      if(a.nome.length < 3) return quem + ': informe o nome completo.';
+      if(!a.sexo) return quem + ': informe o sexo.';
+      const idade = a.nascimento ? idadeNoEvento(a.nascimento) : null;
+      if(idade === null || idade < 0 || idade > 100) return quem + ': data de nascimento inválida.';
+      if(idade < 12) return a.nome + ' tem menos de 12 anos no dia do evento e não pode participar.';
+    }
+    const digitos = corpo.whats.replace(/\D/g, '');
+    if(digitos.length < 10 || digitos.length > 11) return 'WhatsApp inválido: use DDD + número.';
+    if(!corpo.experiencia) return 'Confirme a declaração de experiência em águas abertas.';
+    return '';
+  }
+
+  function mostrarConfirmacao(dados){
+    const nomeProva = PROVAS[dados.prova] ? PROVAS[dados.prova].nome : dados.prova;
+    $('confTexto').innerHTML = (dados.equipe
+        ? 'Equipe <strong>' + esc(dados.equipe) + '</strong> inscrita'
+        : '<strong>' + esc(dados.atletas[0].nome) + '</strong> inscrito(a)') +
+      ' em <strong>' + esc(nomeProva) + '</strong>.' +
+      (dados.totalCentavos === 0 ? ' Não há nada a pagar: nos vemos no sábado!' : '');
+    $('confPagamento').classList.toggle('oculto', dados.totalCentavos === 0);
+    $('confTotal').textContent = reais(dados.totalCentavos);
+    form.classList.add('oculto');
+    $('confirmacao').classList.remove('oculto');
+    $('confirmacao').focus();
+  }
+
+  escolhaProva.addEventListener('change', aoTrocarProva);
+  $('origemTipo').addEventListener('change', function(){
+    $('campoGrupo').classList.toggle('oculto', this.value !== 'convidado');
+  });
+  form.addEventListener('input', atualizarResumo);
+  form.addEventListener('change', atualizarResumo);
+
+  form.addEventListener('submit', async function(evento){
+    evento.preventDefault();
+    if(enviando) return;
+    const prova = provaAtual();
+    const atletas = lerAtletas();
+    const origem = $('origemTipo').value === 'convidado'
+      ? ($('grupo').value.trim() || 'Convidado')
+      : 'Assessoria Madruga';
+    const corpo = { prova: prova, whats: $('whats').value.trim(), origem: origem, experiencia: $('experiencia').checked };
+    if(prova && PROVAS[prova].tipo === 'equipe'){
+      corpo.equipe = $('eqNome').value.trim();
+      corpo.atletas = atletas;
+    } else if(prova){
+      corpo.nome = atletas[0].nome;
+      corpo.sexo = atletas[0].sexo;
+      corpo.nascimento = atletas[0].nascimento;
+    }
+
+    const problema = validarCliente(prova, atletas, corpo);
+    if(problema){ mostrarMsg(problema, true); return; }
+
+    enviando = true;
+    btnEnviar.disabled = true;
+    btnEnviar.textContent = 'Enviando…';
+    mostrarMsg('', false);
+    try{
+      const resposta = await fetch(API_URL + '/inscricoes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(corpo)
+      });
+      const dados = await resposta.json().catch(function(){ return {}; });
+      if(!resposta.ok){
+        mostrarMsg(resposta.status >= 500
+          ? 'Não foi possível enviar agora. Tente de novo.'
+          : (dados.erro || 'Não foi possível enviar.'), true);
+        return;
+      }
+      mostrarConfirmacao(dados);
+      if(typeof carregarInscritos === 'function') carregarInscritos();
+    }catch(e){
+      // Rede caiu: o formulário mantém tudo o que foi digitado.
+      mostrarMsg('Não foi possível enviar agora. Tente de novo.', true);
+    }finally{
+      enviando = false;
+      btnEnviar.textContent = 'Confirmar inscrição';
+      atualizarResumo();
+    }
+  });
+
+  $('copiarPix').addEventListener('click', function(){
+    const botao = this;
+    navigator.clipboard.writeText($('chavePix').textContent.trim()).then(function(){
+      botao.textContent = 'Copiado!';
+      setTimeout(function(){ botao.textContent = 'Copiar'; }, 1800);
+    }).catch(function(){
+      botao.textContent = 'Selecione e copie';
+    });
+  });
+
+  $('novaInscricao').addEventListener('click', function(){
+    form.reset();
+    $('campoGrupo').classList.add('oculto');
+    aoTrocarProva();
+    mostrarMsg('', false);
+    $('confirmacao').classList.add('oculto');
+    form.classList.remove('oculto');
+    escolhaProva.scrollIntoView({ behavior: reduzMovimento ? 'auto' : 'smooth', block: 'center' });
+  });
 
   // ---- lista e painel ----
 
