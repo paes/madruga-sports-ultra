@@ -18,7 +18,7 @@ Três peças:
 
 | Peça | O quê | Onde |
 |---|---|---|
-| Site | `index.html` + imagens | Cloudflare Pages — https://madruga-sports.pages.dev |
+| Site | `index.html` (loja) + `raia.html` (evento, em `/raia`) + imagens | Cloudflare Pages — https://madruga-sports.pages.dev |
 | API | Worker `madruga-pedidos` | https://madruga-pedidos.understencil.workers.dev |
 | Banco | D1 `madruga_pedidos` | só acessível pelo Worker |
 
