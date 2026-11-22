@@ -258,3 +258,14 @@ revezamento com sexo travado, isento, menor de 12 barrado, PIX, lista e painel.
 - Exportar planilha/CSV.
 - Editar ou cancelar inscrição pela página (a organização resolve direto).
 - Uma página genérica para eventos futuros.
+
+## Regras do organizador — 22/11/2026
+
+Respostas do organizador, que substituem os requisitos 2 e 3 acima:
+
+- **R$ 80 por pessoa no evento todo**, não por prova. A primeira inscrição da pessoa (nome normalizado + nascimento) paga; as seguintes ficam com valor 0 e `coberto_por` apontando para ela, e herdam o "Confirmado" dela na lista pública.
+- **Isenção de 12 a 16 anos só para Assessoria Madruga e IFSC.** Convidado de outro grupo paga. Menor de 12 continua recusado.
+- **Mais de uma prova:** permitido, "dentro do que der nos horários"; sem regra de bloqueio.
+- **Aquathlon em equipe:** cada um dos 4 nada 400 m e corre 2 km.
+- **Travessias:** largada em horário a combinar, depois dos revezamentos.
+- Sem resposta (mantido): sem limite de vagas; comprovante no WhatsApp da assessoria.
