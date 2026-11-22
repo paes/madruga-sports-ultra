@@ -660,6 +660,233 @@
   });
 
   // ---- lista e painel ----
+  function selo(confirmado){
+    return confirmado
+      ? '<span class="selo ok">Confirmado</span>'
+      : '<span class="selo pend">Pendente</span>';
+  }
+
+  function plural(n, singular, pluralTxt){
+    return n + ' ' + (n === 1 ? singular : pluralTxt);
+  }
+
+  function renderInscritos(lista){
+    const alvo = $('listaInscritos');
+    $('totalInscritos').textContent = plural(lista.length, 'atleta', 'atletas');
+    if(!lista.length){
+      alvo.innerHTML = '<p class="vazio">Ninguém inscrito ainda. Garanta sua vaga!</p>';
+      return;
+    }
+    alvo.innerHTML = Object.keys(PROVAS).map(function(codigo){
+      const daProva = lista.filter(function(i){ return i.prova === codigo; });
+      if(!daProva.length) return '';
+      let corpo, contagem;
+      if(PROVAS[codigo].tipo === 'equipe'){
+        const equipes = {};
+        const ordem = [];
+        daProva.forEach(function(i){
+          if(!equipes[i.equipeId]){ equipes[i.equipeId] = { nome: i.equipe, atletas: [] }; ordem.push(i.equipeId); }
+          equipes[i.equipeId].atletas.push(i);
+        });
+        corpo = ordem.map(function(id){
+          const eq = equipes[id];
+          eq.atletas.sort(function(a, b){ return a.ordem - b.ordem; });
+          return '<div class="equipe-bloco"><strong>' + esc(eq.nome) + '</strong><ul class="inscritos">' +
+            eq.atletas.map(function(a){
+              return '<li><span>' + esc(a.ordem) + '. ' + esc(a.nome) + '</span>' + selo(a.confirmado) + '</li>';
+            }).join('') + '</ul></div>';
+        }).join('');
+        contagem = plural(ordem.length, 'equipe', 'equipes');
+      } else {
+        corpo = '<ul class="inscritos">' + daProva.map(function(a){
+          return '<li><span>' + esc(a.nome) + '</span>' + selo(a.confirmado) + '</li>';
+        }).join('') + '</ul>';
+        contagem = plural(daProva.length, 'atleta', 'atletas');
+      }
+      return '<div class="grupo-prova"><h3 class="titulo">' + esc(PROVAS[codigo].nome) +
+        '<small>' + contagem + '</small></h3>' + corpo + '</div>';
+    }).join('');
+  }
+
+  let listaCarregada = false;
+  async function carregarInscritos(){
+    try{
+      const resposta = await fetch(API_URL + '/inscricoes');
+      if(!resposta.ok) throw new Error('Resposta ' + resposta.status);
+      renderInscritos(await resposta.json());
+      listaCarregada = true;
+    }catch(e){
+      console.error('Erro ao carregar inscritos', e);
+      // Não dizer "ninguém inscrito" durante uma queda: seria mentira e
+      // convida inscrição duplicada.
+      if(!listaCarregada){
+        $('listaInscritos').innerHTML = '<p class="vazio">Lista indisponível no momento. Sua inscrição pode ser enviada normalmente.</p>';
+      }
+    }
+  }
+  carregarInscritos();
+
+  // Mesma chave da loja: quem logou numa página continua logado na outra,
+  // na mesma aba. sessionStorage pode lançar com armazenamento bloqueado.
+  const CHAVE_TOKEN = 'madruga_admin_token';
+  function lerToken(){ try{ return sessionStorage.getItem(CHAVE_TOKEN); }catch(e){ return null; } }
+  function gravarToken(v){ try{ sessionStorage.setItem(CHAVE_TOKEN, v); }catch(e){ /* segue sem persistir */ } }
+  function limparToken(){ try{ sessionStorage.removeItem(CHAVE_TOKEN); }catch(e){ /* nada a fazer */ } }
+
+  let token = lerToken();
+  let cacheAdmin = [];
+  const admin = $('admin');
+
+  function mostrarLogin(){
+    $('adminLogin').classList.remove('oculto');
+    $('adminPainel').classList.add('oculto');
+    setTimeout(function(){ $('admUser').focus(); }, 0);
+  }
+  function mostrarPainel(){
+    $('adminLogin').classList.add('oculto');
+    $('adminPainel').classList.remove('oculto');
+  }
+  function abrirAdmin(){
+    admin.classList.add('aberto');
+    document.body.style.overflow = 'hidden';
+    if(token){ mostrarPainel(); carregarAdmin(); } else { mostrarLogin(); }
+  }
+  function fecharAdmin(){
+    admin.classList.remove('aberto');
+    document.body.style.overflow = '';
+  }
+  // Ao sair, apaga da memória e da tela os telefones carregados: o cenário
+  // é celular emprestado.
+  function deslogar(){
+    token = null;
+    limparToken();
+    cacheAdmin = [];
+    $('tabelaAdmin').innerHTML = '';
+    $('totais').innerHTML = '';
+    mostrarLogin();
+  }
+
+  $('abrirAdmin').addEventListener('click', abrirAdmin);
+  $('fecharAdmin').addEventListener('click', fecharAdmin);
+  $('voltarPagina').addEventListener('click', fecharAdmin);
+  $('sair').addEventListener('click', deslogar);
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && admin.classList.contains('aberto')) fecharAdmin();
+  });
+
+  $('formLogin').addEventListener('submit', async function(e){
+    e.preventDefault();
+    const botao = $('btnLogin');
+    botao.disabled = true;
+    $('msgLogin').textContent = '';
+    try{
+      const resposta = await fetch(API_URL + '/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ usuario: $('admUser').value.trim(), senha: $('admPass').value })
+      });
+      const dados = await resposta.json().catch(function(){ return {}; });
+      if(!resposta.ok){ $('msgLogin').textContent = dados.erro || 'Não foi possível entrar.'; return; }
+      token = dados.token;
+      gravarToken(token);
+      $('admPass').value = '';
+      mostrarPainel();
+      carregarAdmin();
+    }catch(err){
+      $('msgLogin').textContent = 'Sem conexão com o servidor. Tente de novo.';
+    }finally{
+      botao.disabled = false;
+    }
+  });
+
+  Object.keys(PROVAS).forEach(function(codigo){
+    const opcao = document.createElement('option');
+    opcao.value = codigo;
+    opcao.textContent = PROVAS[codigo].nome;
+    $('filtroProva').appendChild(opcao);
+  });
+  $('filtroProva').addEventListener('change', renderAdmin);
+
+  async function carregarAdmin(){
+    try{
+      const resposta = await fetch(API_URL + '/admin/inscricoes', {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      if(resposta.status === 401){ deslogar(); return; }
+      if(!resposta.ok) throw new Error('Resposta ' + resposta.status);
+      cacheAdmin = await resposta.json();
+      renderAdmin();
+    }catch(e){
+      console.error('Erro ao carregar o painel', e);
+      $('tabelaAdmin').innerHTML = '<tr><td colspan="10">Não foi possível carregar. Tente de novo.</td></tr>';
+    }
+  }
+
+  function linkWhats(numero){
+    const digitos = String(numero || '').replace(/\D/g, '');
+    return digitos.length >= 10 ? 'https://wa.me/55' + digitos : '';
+  }
+
+  function renderAdmin(){
+    const filtro = $('filtroProva').value;
+    const linhas = filtro ? cacheAdmin.filter(function(i){ return i.prova === filtro; }) : cacheAdmin;
+    let recebido = 0, aReceber = 0, isentos = 0;
+    linhas.forEach(function(i){
+      if(i.isento){ isentos++; return; }
+      if(i.pago) recebido += i.valorCentavos; else aReceber += i.valorCentavos;
+    });
+    $('totais').innerHTML =
+      '<div><b>' + linhas.length + '</b>atletas</div>' +
+      '<div><b>' + reais(recebido) + '</b>recebido</div>' +
+      '<div><b>' + reais(aReceber) + '</b>a receber</div>' +
+      '<div><b>' + isentos + '</b>isentos</div>';
+    if(!linhas.length){
+      $('tabelaAdmin').innerHTML = '<tr><td colspan="10">Nenhuma inscrição.</td></tr>';
+      return;
+    }
+    $('tabelaAdmin').innerHTML = linhas.map(function(i){
+      const wa = linkWhats(i.whats);
+      const pagamento = i.isento
+        ? '<span class="selo isento">Isento</span>'
+        : '<button type="button" class="botao-sec alterna-pago" data-id="' + esc(i.id) + '" data-pago="' + (i.pago ? '1' : '0') + '">' +
+            (i.pago ? '✓ Pago · desfazer' : 'Marcar pago') + '</button>';
+      return '<tr>' +
+        '<td>' + esc(PROVAS[i.prova] ? PROVAS[i.prova].nome : i.prova) + '</td>' +
+        '<td>' + esc(i.equipe || '—') + '</td>' +
+        '<td>' + esc(i.ordem || '') + '</td>' +
+        '<td>' + esc(i.nome) + '</td>' +
+        '<td>' + esc(i.sexo) + '</td>' +
+        '<td>' + esc(i.idade) + '</td>' +
+        '<td>' + esc(i.origem) + '</td>' +
+        '<td>' + (wa ? '<a href="' + wa + '" target="_blank" rel="noopener">' + esc(i.whats) + '</a>' : esc(i.whats)) + '</td>' +
+        '<td>' + reais(i.valorCentavos) + '</td>' +
+        '<td>' + pagamento + '</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  $('tabelaAdmin').addEventListener('click', async function(e){
+    const botao = e.target.closest('.alterna-pago');
+    if(!botao) return;
+    botao.disabled = true;
+    try{
+      const resposta = await fetch(API_URL + '/admin/inscricoes/' + botao.dataset.id, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ pago: botao.dataset.pago !== '1' })
+      });
+      if(resposta.status === 401){ deslogar(); return; }
+      if(!resposta.ok) throw new Error('Resposta ' + resposta.status);
+      const atual = await resposta.json();
+      cacheAdmin = cacheAdmin.map(function(i){ return i.id === atual.id ? atual : i; });
+      renderAdmin();
+      carregarInscritos();
+    }catch(err){
+      console.error('Erro ao atualizar pagamento', err);
+      botao.disabled = false;
+      alert('Não foi possível atualizar. Tente de novo.');
+    }
+  });
 
 })();
 </script>
