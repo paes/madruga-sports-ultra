@@ -21,6 +21,9 @@ export const VALOR_CENTAVOS = 8000;
 export const IDADE_MINIMA = 12;
 export const IDADE_ISENTA_MAX = 16;
 export const IDADE_MAXIMA = 100;
+// Decisão do organizador (22/11/2026): a isenção de 12 a 16 anos vale só para
+// a assessoria e para o IFSC. Convidado de outro grupo paga.
+export const ORIGENS_ISENTAS = ["Assessoria Madruga", "IFSC"];
 
 const LIMITES = { nome: 80, equipe: 60, origem: 60 };
 
@@ -60,11 +63,17 @@ export function idadeNoEvento(nascimento) {
   return idade;
 }
 
-export function valorCentavos(idade) {
-  return idade >= IDADE_MINIMA && idade <= IDADE_ISENTA_MAX ? 0 : VALOR_CENTAVOS;
+export function origemIsenta(origem) {
+  const alvo = normalizarNome(typeof origem === "string" ? origem : "");
+  return ORIGENS_ISENTAS.some((o) => normalizarNome(o) === alvo);
 }
 
-function validarAtleta(bruto, rotulo) {
+export function valorCentavos(idade, origem) {
+  const idadeIsenta = idade >= IDADE_MINIMA && idade <= IDADE_ISENTA_MAX;
+  return idadeIsenta && origemIsenta(origem) ? 0 : VALOR_CENTAVOS;
+}
+
+function validarAtleta(bruto, rotulo, origem) {
   if (!bruto || typeof bruto !== "object") return falha(`${rotulo}: dados inválidos.`);
   const nome = texto(bruto.nome);
   if (nome.length < 3 || nome.length > LIMITES.nome) {
@@ -87,7 +96,7 @@ function validarAtleta(bruto, rotulo) {
       nomeNorm: normalizarNome(nome),
       sexo,
       nascimento,
-      valorCentavos: valorCentavos(idade),
+      valorCentavos: valorCentavos(idade, origem),
     },
   };
 }
@@ -131,7 +140,7 @@ export function validarInscricao(corpo, agora = Date.now()) {
 
   const atletas = [];
   for (let i = 0; i < brutos.length; i++) {
-    const r = validarAtleta(brutos[i], emEquipe ? `Atleta ${i + 1}` : "Atleta");
+    const r = validarAtleta(brutos[i], emEquipe ? `Atleta ${i + 1}` : "Atleta", origem);
     if (!r.ok) return r;
     atletas.push({ ...r.atleta, ordem: emEquipe ? i + 1 : null });
   }

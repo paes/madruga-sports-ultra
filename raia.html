@@ -133,6 +133,7 @@
   .resumo .isento{color:var(--ok);}
   .resumo .barrado{color:var(--erro);}
   .resumo .total{display:flex; justify-content:space-between; padding-top:8px; font-weight:800; font-size:20px;}
+  .resumo .nota{margin:8px 0 0; color:var(--nevoa); font-size:13.5px; line-height:1.5;}
   .msg{min-height:22px; margin-top:12px; font-size:14.5px; line-height:1.5;}
   .msg.erro{color:var(--erro);}
   .pix{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:12px 0; padding:14px; border:1px solid var(--linha); border-radius:12px; background:var(--abismo);}
@@ -211,12 +212,12 @@
 <section class="bloco" id="provas">
   <div class="wrap">
     <h2 class="titulo">As <em>provas</em></h2>
-    <p class="intro">R$ 80 por atleta em cada prova. Quem tem de 12 a 16 anos no dia do evento não paga.</p>
+    <p class="intro">R$ 80 por pessoa, valendo para todas as provas que fizer. Atletas de 12 a 16 anos da assessoria ou do IFSC não pagam.</p>
     <div class="provas">
       <article class="prova">
         <span class="tag">Individual</span>
         <h3 class="titulo">Travessias</h3>
-        <p>2 km · 3 km · 4 km. Largada às 8h30, com o percurso marcado pelas boias da raia.</p>
+        <p>2 km · 3 km · 4 km. Largada em horário a combinar, depois dos revezamentos, para quem quiser fazer as duas provas.</p>
       </article>
       <article class="prova">
         <span class="tag">Equipe de 4</span>
@@ -231,7 +232,7 @@
       <article class="prova">
         <span class="tag">Equipe de 4</span>
         <h3 class="titulo">Aquathlon 4×400 m / 2 km</h3>
-        <p>Equipes de quatro atletas, mistas ou não.</p>
+        <p>Equipes de quatro atletas, mistas ou não: cada um nada 400 m e corre 2 km.</p>
       </article>
     </div>
   </div>
@@ -243,7 +244,7 @@
     <ol class="agenda">
       <li><span class="hora">7h00</span><div><strong>Concentração</strong><br><span class="desc">Chegada dos atletas e equipes ao Deck Central.</span></div></li>
       <li><span class="hora">7h30–8h30</span><div><strong>Aquathlon e revezamentos</strong><br><span class="desc">Aquathlon individual, aquathlon em equipe e revezamento misto 4×400 m.</span></div></li>
-      <li><span class="hora">8h30</span><div><strong>Largada das travessias</strong><br><span class="desc">2 km, 3 km e 4 km.</span></div></li>
+      <li><span class="hora">A combinar</span><div><strong>Largada das travessias</strong><br><span class="desc">2 km, 3 km e 4 km, depois dos revezamentos, para quem fizer as duas provas.</span></div></li>
       <li><span class="hora">Depois</span><div><strong>Café pós-evento</strong><br><span class="desc">Hidratação e café para todos os participantes.</span></div></li>
     </ol>
   </div>
@@ -266,7 +267,7 @@
 <section class="bloco" id="inscricao">
   <div class="wrap">
     <h2 class="titulo">Faça sua <em>inscrição</em></h2>
-    <p class="intro">R$ 80 por atleta em cada prova, pagos por PIX. Atletas de 12 a 16 anos no dia do evento não pagam. Inscrições até 04/12, às 23h59.</p>
+    <p class="intro">R$ 80 por pessoa, pagos por PIX, valendo para todas as provas: quem já se inscreveu numa prova não paga de novo nas outras. Atletas de 12 a 16 anos da assessoria ou do IFSC não pagam. Inscrições até 04/12, às 23h59.</p>
     <div class="form-card">
       <div id="encerradas" class="oculto">
         <h3 class="titulo" style="font-size:34px; margin:0 0 8px;">Inscrições encerradas</h3>
@@ -296,10 +297,10 @@
           <div class="linha2">
             <div class="campo"><label for="whats" id="whatsLabel">WhatsApp</label><input id="whats" type="tel" inputmode="tel" autocomplete="tel" placeholder="(48) 9 9999-9999" maxlength="20"></div>
             <div class="campo"><label for="origemTipo">Você é</label>
-              <select id="origemTipo"><option value="Assessoria Madruga">Da Assessoria Madruga</option><option value="convidado">Convidado</option></select>
+              <select id="origemTipo"><option value="Assessoria Madruga">Da Assessoria Madruga</option><option value="IFSC">Do IFSC</option><option value="convidado">Convidado (outro grupo)</option></select>
             </div>
           </div>
-          <div class="campo oculto" id="campoGrupo"><label for="grupo">Grupo ou de onde vem (opcional)</label><input id="grupo" maxlength="60" placeholder="Ex.: IFSC"></div>
+          <div class="campo oculto" id="campoGrupo"><label for="grupo">Grupo ou de onde vem (opcional)</label><input id="grupo" maxlength="60" placeholder="Ex.: equipe, clube, cidade"></div>
           <label class="declaro"><input type="checkbox" id="experiencia"><span>Declaro ter experiência em natação em águas abertas<span id="declaroEquipe" class="oculto">, assim como todos os atletas da equipe</span>.</span></label>
           <div class="resumo" id="resumo" aria-live="polite"></div>
           <button type="submit" class="botao" id="btnEnviar">Confirmar inscrição</button>
@@ -327,7 +328,7 @@
       <h2 class="titulo">Inscritos</h2>
       <span class="selo pend" id="totalInscritos"></span>
     </div>
-    <p class="intro">Confirmado = PIX recebido pela organização (ou atleta isento). A conferência é manual e pode levar algumas horas.</p>
+    <p class="intro">Confirmado = PIX recebido pela organização (ou atleta isento). Quem está em mais de uma prova fica confirmado em todas quando o PIX é recebido. A conferência é manual e pode levar algumas horas.</p>
     <div id="listaInscritos"><p class="vazio">Carregando…</p></div>
   </div>
 </section>
@@ -416,8 +417,21 @@
     return idade;
   }
 
-  function valorDe(idade){
-    return idade >= 12 && idade <= 16 ? 0 : VALOR;
+  // Espelha ORIGENS_ISENTAS de worker/src/validacaoInscricao.js.
+  const ORIGENS_ISENTAS = ['Assessoria Madruga', 'IFSC'];
+
+  function normalizar(texto){
+    return String(texto || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .toLowerCase().replace(/\s+/g, ' ').trim();
+  }
+
+  function origemIsenta(origem){
+    const alvo = normalizar(origem);
+    return ORIGENS_ISENTAS.some(function(o){ return normalizar(o) === alvo; });
+  }
+
+  function valorDe(idade, origem){
+    return idade >= 12 && idade <= 16 && origemIsenta(origem) ? 0 : VALOR;
   }
 
   // Navegação interna por botão, como na página da loja.
@@ -451,6 +465,12 @@
   function provaAtual(){
     const marcado = form.querySelector('input[name="prova"]:checked');
     return marcado ? marcado.value : '';
+  }
+
+  function origemAtual(){
+    return $('origemTipo').value === 'convidado'
+      ? ($('grupo').value.trim() || 'Convidado')
+      : $('origemTipo').value;
   }
 
   function lerAtletasEquipe(){
@@ -534,14 +554,15 @@
         barrado = true;
         return '<li class="barrado"><span>' + esc(nome) + '</span><span>Menor de 12 anos: não pode participar</span></li>';
       }
-      const valor = valorDe(idade);
+      const valor = valorDe(idade, origemAtual());
       total += valor;
       return valor === 0
-        ? '<li class="isento"><span>' + esc(nome) + '</span><span>Isento (12–16 anos)</span></li>'
+        ? '<li class="isento"><span>' + esc(nome) + '</span><span>Isento (12–16 anos, assessoria ou IFSC)</span></li>'
         : '<li><span>' + esc(nome) + '</span><span>' + reais(valor) + '</span></li>';
     });
     resumo.innerHTML = '<ul>' + itens.join('') + '</ul>' +
-      '<div class="total"><span>Total</span><span>' + reais(total) + '</span></div>';
+      '<div class="total"><span>Total</span><span>' + reais(total) + '</span></div>' +
+      '<p class="nota">Já inscrito em outra prova? Não paga de novo: o valor final aparece na confirmação.</p>';
     btnEnviar.disabled = barrado || enviando;
   }
 
@@ -570,10 +591,16 @@
 
   function mostrarConfirmacao(dados){
     const nomeProva = PROVAS[dados.prova] ? PROVAS[dados.prova].nome : dados.prova;
+    const cobertos = (dados.atletas || []).filter(function(a){ return a.cobertoProva; });
+    const textoCobertos = cobertos.map(function(a){
+      const outra = PROVAS[a.cobertoProva] ? PROVAS[a.cobertoProva].nome : a.cobertoProva;
+      return '<strong>' + esc(a.nome) + '</strong> já estava inscrito(a) em ' + esc(outra);
+    }).join('; ');
     $('confTexto').innerHTML = (dados.equipe
         ? 'Equipe <strong>' + esc(dados.equipe) + '</strong> inscrita'
         : '<strong>' + esc(dados.atletas[0].nome) + '</strong> inscrito(a)') +
       ' em <strong>' + esc(nomeProva) + '</strong>.' +
+      (cobertos.length ? ' ' + textoCobertos + ': sem custo adicional.' : '') +
       (dados.totalCentavos === 0 ? ' Não há nada a pagar: nos vemos no sábado!' : '');
     $('confPagamento').classList.toggle('oculto', dados.totalCentavos === 0);
     $('confTotal').textContent = reais(dados.totalCentavos);
@@ -594,9 +621,7 @@
     if(enviando) return;
     const prova = provaAtual();
     const atletas = lerAtletas();
-    const origem = $('origemTipo').value === 'convidado'
-      ? ($('grupo').value.trim() || 'Convidado')
-      : 'Assessoria Madruga';
+    const origem = origemAtual();
     const corpo = { prova: prova, whats: $('whats').value.trim(), origem: origem, experiencia: $('experiencia').checked };
     if(prova && PROVAS[prova].tipo === 'equipe'){
       corpo.equipe = $('eqNome').value.trim();
@@ -871,10 +896,16 @@
     }
     $('tabelaAdmin').innerHTML = linhas.map(function(i){
       const wa = linkWhats(i.whats);
-      const pagamento = i.isento
-        ? '<span class="selo isento">Isento</span>'
-        : '<button type="button" class="botao-sec alterna-pago" data-id="' + esc(i.id) + '" data-pago="' + (i.pago ? '1' : '0') + '">' +
-            (i.pago ? '✓ Pago · desfazer' : 'Marcar pago') + '</button>';
+      let pagamento;
+      if(i.cobertoPor){
+        const outra = PROVAS[i.cobertoProva] ? PROVAS[i.cobertoProva].nome : i.cobertoProva;
+        pagamento = '<span class="selo isento">Coberto · ' + esc(outra) + '</span>';
+      } else if(i.isento){
+        pagamento = '<span class="selo isento">Isento</span>';
+      } else {
+        pagamento = '<button type="button" class="botao-sec alterna-pago" data-id="' + esc(i.id) + '" data-pago="' + (i.pago ? '1' : '0') + '">' +
+          (i.pago ? '✓ Pago · desfazer' : 'Marcar pago') + '</button>';
+      }
       return '<tr>' +
         '<td>' + esc(PROVAS[i.prova] ? PROVAS[i.prova].nome : i.prova) + '</td>' +
         '<td>' + esc(i.equipe || '—') + '</td>' +

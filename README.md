@@ -108,7 +108,9 @@ Rotas no mesmo Worker:
 | `GET /admin/inscricoes` | token | Tudo, com idade no dia do evento. |
 | `PATCH /admin/inscricoes/:id` | token | `{ "pago": true/false }`. |
 
-Regras (em `worker/src/validacaoInscricao.js`): R$ 80 por atleta por prova; de 12 a 16 anos no dia 05/12/2026, isento; menor de 12, recusado; revezamento misto sempre mulher, homem, mulher, homem; inscrições até 04/12/2026 às 23h59 (`PRAZO_INSCRICAO`).
+Regras (em `worker/src/validacaoInscricao.js` e `worker/src/dbInscricoes.js`), definidas com o organizador em 22/11/2026: R$ 80 por pessoa no evento todo — a primeira inscrição da pessoa (mesmo nome e data de nascimento) paga e as demais saem sem custo, apontando para ela em `coberto_por`; de 12 a 16 anos no dia 05/12/2026, isento só para quem é da Assessoria Madruga ou do IFSC (`ORIGENS_ISENTAS`); menor de 12, recusado; revezamento misto sempre mulher, homem, mulher, homem; aquathlon em equipe: cada um dos 4 nada 400 m e corre 2 km; inscrições até 04/12/2026 às 23h59 (`PRAZO_INSCRICAO`).
+
+Se a pessoa digitar nome ou data diferente numa segunda inscrição, ela é tratada como outra pessoa e cobrada de novo: a organização resolve marcando como pago no painel.
 
 Na lista pública, isento e pago aparecem iguais ("Confirmado") para não expor quem é menor de idade.
 
@@ -139,6 +141,7 @@ A página detecta `localhost` e passa a usar `http://localhost:8787`. `ORIGEM_DE
 - **Limite de 5 pedidos por IP por hora.** Se a assessoria tiver gente pedindo junta no mesmo Wi-Fi, esse limite pode barrar pedido legítimo. O número está em `worker/src/rateLimit.js` (`LIMITE`).
 - **A senha antiga `Ultra5*` continua visível no histórico do git.** Ela não vale mais para nada desde que o login passou a ser no servidor, mas está lá nos commits antigos.
 - **A lista de provas existe em dois lugares:** `PROVAS` no `raia.html` e em `worker/src/validacaoInscricao.js`. Mesma razão da grade de tamanhos: a página não tem etapa de build.
+- **`ORIGENS_ISENTAS` existe em dois lugares:** no `raia.html` e em `worker/src/validacaoInscricao.js`, como a lista de provas.
 - **Os testes de inscrição fixam o relógio em 30/11/2026** (`vi.setSystemTime`). Sem isso, a suíte quebraria depois do prazo, em 05/12.
 
 ## Estrutura da página (`index.html`)

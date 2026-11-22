@@ -53,7 +53,7 @@ describe("criarInscricao", () => {
     expect(criada).toEqual({
       prova: "travessia_2k",
       equipe: null,
-      atletas: [{ nome: "Ana Souza", ordem: null, valorCentavos: 8000 }],
+      atletas: [{ nome: "Ana Souza", ordem: null, valorCentavos: 8000, cobertoProva: null }],
       totalCentavos: 8000,
     });
     expect(await contar("inscricoes")).toBe(1);
@@ -164,5 +164,72 @@ describe("marcarInscricaoPaga", () => {
 
   it("devolve null para id inexistente", async () => {
     expect(await marcarInscricaoPaga(env.DB, 99999, true)).toBeNull();
+  });
+});
+
+describe("valor por pessoa no evento todo", () => {
+  it("a segunda prova da mesma pessoa sai sem custo e aponta para a primeira", async () => {
+    await criarInscricao(env.DB, inscricao(INDIVIDUAL));
+    const segunda = await criarInscricao(
+      env.DB,
+      inscricao({ ...INDIVIDUAL, prova: "travessia_4k", nome: "ANA souza" })
+    );
+    expect(segunda.atletas[0]).toEqual({
+      nome: "ANA souza",
+      ordem: null,
+      valorCentavos: 0,
+      cobertoProva: "travessia_2k",
+    });
+    expect(segunda.totalCentavos).toBe(0);
+
+    const [primeira, coberta] = await listarInscricoes(env.DB, { admin: true });
+    expect(coberta).toMatchObject({
+      prova: "travessia_4k",
+      valorCentavos: 0,
+      cobertoPor: primeira.id,
+      cobertoProva: "travessia_2k",
+      isento: false,
+    });
+    expect(primeira).toMatchObject({ cobertoPor: null, cobertoProva: null, isento: false });
+  });
+
+  it("a inscrição coberta acompanha o pagamento da primeira na lista pública", async () => {
+    await criarInscricao(env.DB, inscricao(INDIVIDUAL));
+    await criarInscricao(env.DB, inscricao({ ...INDIVIDUAL, prova: "travessia_4k" }));
+    let lista = await listarInscricoes(env.DB);
+    expect(lista.map((i) => i.confirmado)).toEqual([false, false]);
+
+    await marcarInscricaoPaga(env.DB, lista[0].id, true);
+    lista = await listarInscricoes(env.DB);
+    expect(lista.map((i) => i.confirmado)).toEqual([true, true]);
+    // A chave pública continua a mesma: nada de coberto/valor exposto.
+    expect(Object.keys(lista[1]).sort()).toEqual(
+      ["confirmado", "equipe", "equipeId", "id", "nome", "ordem", "prova"].sort()
+    );
+  });
+
+  it("na equipe, quem já está inscrito em outra prova não paga de novo", async () => {
+    await criarInscricao(env.DB, inscricao(INDIVIDUAL)); // Ana na travessia 2 km
+    const equipe = await criarInscricao(env.DB, inscricao(EQUIPE));
+    // Ana coberta, Bruno 8000, Carla isenta (15 anos, IFSC), Davi 8000.
+    expect(equipe.atletas.map((a) => a.valorCentavos)).toEqual([0, 8000, 0, 8000]);
+    expect(equipe.atletas.map((a) => a.cobertoProva)).toEqual([
+      "travessia_2k",
+      null,
+      null,
+      null,
+    ]);
+    expect(equipe.totalCentavos).toBe(16000);
+  });
+
+  it("isento continua isento, sem apontar cobertura", async () => {
+    const teen = { ...INDIVIDUAL, nome: "Teo Lima", nascimento: "2011-06-01" };
+    await criarInscricao(env.DB, inscricao(teen));
+    await criarInscricao(env.DB, inscricao({ ...teen, prova: "travessia_3k" }));
+    const linhas = await listarInscricoes(env.DB, { admin: true });
+    expect(linhas.map((l) => [l.valorCentavos, l.cobertoPor, l.isento])).toEqual([
+      [0, null, true],
+      [0, null, true],
+    ]);
   });
 });

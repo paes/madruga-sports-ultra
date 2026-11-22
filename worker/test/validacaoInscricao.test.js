@@ -53,11 +53,15 @@ describe("idadeNoEvento", () => {
 });
 
 describe("valorCentavos", () => {
-  it("isenta de 12 a 16 anos e cobra R$ 80 a partir de 17", () => {
-    expect(valorCentavos(12)).toBe(0);
-    expect(valorCentavos(16)).toBe(0);
-    expect(valorCentavos(17)).toBe(8000);
-    expect(valorCentavos(45)).toBe(8000);
+  it("isenta de 12 a 16 anos só quem é da assessoria ou do IFSC", () => {
+    expect(valorCentavos(12, "Assessoria Madruga")).toBe(0);
+    expect(valorCentavos(16, "IFSC")).toBe(0);
+    expect(valorCentavos(15, "ifsc")).toBe(0);
+    expect(valorCentavos(15, "  assessória  madruga ")).toBe(0);
+    expect(valorCentavos(15, "Convidado")).toBe(8000);
+    expect(valorCentavos(15, "Equipe Floripa")).toBe(8000);
+    expect(valorCentavos(17, "Assessoria Madruga")).toBe(8000);
+    expect(valorCentavos(45, "IFSC")).toBe(8000);
   });
 });
 
@@ -94,6 +98,21 @@ describe("validarInscricao — individual", () => {
     const r = validarInscricao(individual({ nascimento: "2011-06-01" }), ANTES);
     expect(r.inscricao.atletas[0].valorCentavos).toBe(0);
     expect(r.inscricao.totalCentavos).toBe(0);
+  });
+
+  it("cobra o convidado de 12 a 16 anos que não é da assessoria nem do IFSC", () => {
+    const r = validarInscricao(
+      individual({ nascimento: "2011-06-01", origem: "Equipe Floripa" }),
+      ANTES
+    );
+    expect(r.inscricao.atletas[0].valorCentavos).toBe(8000);
+    expect(r.inscricao.totalCentavos).toBe(8000);
+  });
+
+  it("cobra o convidado de 12 a 16 anos sem grupo informado", () => {
+    const r = validarInscricao(individual({ nascimento: "2011-06-01", origem: "" }), ANTES);
+    expect(r.inscricao.origem).toBe("Convidado");
+    expect(r.inscricao.atletas[0].valorCentavos).toBe(8000);
   });
 
   it("recusa menor de 12 anos citando o nome", () => {

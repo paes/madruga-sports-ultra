@@ -81,13 +81,31 @@ afterEach(() => {
 });
 
 describe("POST /inscricoes", () => {
+  it("a mesma pessoa numa segunda prova não paga de novo", async () => {
+    await postar(INDIVIDUAL);
+    const r = await postar({ ...INDIVIDUAL, prova: "travessia_4k" });
+    expect(r.status).toBe(201);
+    const corpo = await r.json();
+    expect(corpo.totalCentavos).toBe(0);
+    expect(corpo.atletas[0].cobertoProva).toBe("travessia_3k");
+  });
+
+  it("convidado de 12 a 16 anos fora da assessoria e do IFSC paga", async () => {
+    const r = await postar({
+      ...INDIVIDUAL,
+      nome: "Joana Teen",
+      nascimento: "2011-06-01",
+      origem: "Convidado",
+    });
+    expect((await r.json()).totalCentavos).toBe(8000);
+  });
   it("cria inscrição individual e devolve o total", async () => {
     const r = await postar(INDIVIDUAL);
     expect(r.status).toBe(201);
     expect(await r.json()).toEqual({
       prova: "travessia_3k",
       equipe: null,
-      atletas: [{ nome: "Ana Souza", ordem: null, valorCentavos: 8000 }],
+      atletas: [{ nome: "Ana Souza", ordem: null, valorCentavos: 8000, cobertoProva: null }],
       totalCentavos: 8000,
     });
   });
