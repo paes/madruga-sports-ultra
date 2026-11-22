@@ -126,18 +126,6 @@
   @media (min-width:880px){ .equipe-grid{grid-template-columns:1fr 1fr; gap:64px;} .equipe-arte img{margin-left:auto;} }
 
 
-  /* Fotos de Garopaba (Flickr, CC BY 2.0, crédito no rodapé). */
-  .prog-grid{display:grid; gap:40px; align-items:start;}
-  .foto-lugar{margin:0;}
-  .foto-lugar img{display:block; width:100%; height:auto; border-radius:var(--raio); aspect-ratio:3/2; object-fit:cover;}
-  .foto-lugar figcaption, .faixa-foto figcaption{margin-top:10px; color:var(--nevoa); font-size:var(--t-nota);}
-  .faixa-foto{margin:0;}
-  .faixa-foto img{display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; border-radius:var(--raio);}
-  @media (min-width:880px){
-    .prog-grid{grid-template-columns:1.2fr 1fr; gap:64px;}
-    .faixa-foto img{aspect-ratio:21/9;}
-  }
-  .creditos{max-width:70ch; margin:16px auto 0; font-size:var(--t-nota); line-height:1.6;}
   .agenda{list-style:none; padding:0; margin:0; display:grid; gap:26px; max-width:760px;}
   .agenda li{display:grid; grid-template-columns:150px 1fr; gap:16px; align-items:baseline;}
   .agenda .hora{font-family:'Barlow Condensed',sans-serif; font-style:italic; font-weight:800; font-size:var(--t-h3); line-height:1; color:var(--laranja-claro);}
@@ -348,8 +336,7 @@
 </section>
 
 <section class="bloco" id="programacao">
-  <div class="wrap prog-grid">
-    <div>
+  <div class="wrap">
     <h2 class="titulo revela">A programação</h2>
     <ol class="agenda">
       <li class="revela"><span class="hora">7h00</span><div><strong>Concentração</strong>Chegada dos atletas e equipes ao Deck Central.</div></li>
@@ -357,19 +344,8 @@
       <li class="revela"><span class="hora">A combinar</span><div><strong>Largada das travessias</strong>2 km, 3 km e 4 km, depois dos revezamentos, para quem fizer as duas provas.</div></li>
       <li class="revela"><span class="hora">Depois</span><div><strong>Café pós-evento</strong>Hidratação e café para todos os participantes.</div></li>
     </ol>
-    </div>
-    <figure class="foto-lugar revela">
-      <img src="/assets/garopaba.jpg" width="1024" height="683" loading="lazy" decoding="async" alt="Rua de pedra no centro histórico de Garopaba, com um casarão branco e a torre da igreja ao fundo, em preto e branco.">
-      <figcaption>O centro histórico de Garopaba.</figcaption>
-    </figure>
   </div>
 </section>
-
-<div class="wrap">
-  <figure class="faixa-foto revela">
-    <img src="/assets/garopaba-sc.jpg" width="1024" height="768" loading="lazy" decoding="async" alt="Litoral de Garopaba visto do alto: morros verdes, dunas, praia longa e mar com ondas.">
-  </figure>
-</div>
 
 <section class="bloco" id="estrutura">
   <div class="wrap">
@@ -461,7 +437,6 @@
   <div>Realização: Madruga Sports Ultra · Comunidade Sisrun Openwater</div>
   <div>Dúvidas: <a href="https://wa.me/554891311234" target="_blank" rel="noopener">WhatsApp da assessoria, +55 48 9131-1234</a></div>
   <div><a href="/">Coleção 2026 da assessoria</a> · <button type="button" class="link-admin" id="abrirAdmin">Área restrita</button></div>
-  <p class="creditos">Fotos de Garopaba: <a href="https://www.flickr.com/photos/55953988@N00/15249296685">“Garopaba”</a>, de deltafrut, e <a href="https://www.flickr.com/photos/23915638@N05/3236914301">“Garopaba - SC”</a>, de Renato A. Costa, ambas <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, via Flickr.</p>
 </footer>
 
 <div class="barra" id="barra">
