@@ -1,2 +1,4 @@
 .superpowers/
 dist/
+worker/.dev.vars
+worker/.wrangler/
