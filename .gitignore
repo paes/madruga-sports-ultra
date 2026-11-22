@@ -2,3 +2,4 @@
 dist/
 worker/.dev.vars
 worker/.wrangler/
+.taste-skill/

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Inauguração da Raia — Madruga Sports Ultra</title>
 <meta name="description" content="Inauguração da primeira raia de treinamento em águas abertas de Garopaba. Sábado, 05/12, Deck Central. Travessias de 2, 3 e 4 km, revezamento misto e aquathlon.">
 <meta property="og:title" content="Inauguração da Primeira Raia · Garopaba · 05/12">
@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#01314b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,700;1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;1,700;1,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   /* Paleta oficial do evento: amostrada da arte de divulgação
      (assets/arte-raia.jpg). Faixa da data = --laranja, "EM GAROPABA" =
@@ -29,159 +29,244 @@
     --laranja-claro:#fb9a14;
     --brilho:#ffd27a;
     --espuma:#eef5fb;
-    --nevoa:#9fb7cc;
+    --nevoa:#a9c0d4;
     --ok:#34d399;
     --erro:#f87171;
     --raio:14px;
+    /* Cinco tamanhos fazem o trabalho: display, título, destaque, texto, nota. */
+    --t-display:clamp(60px, 13vw, 104px);
+    --t-h2:clamp(40px, 8vw, 64px);
+    --t-h3:clamp(26px, 5vw, 32px);
+    --t-texto:17px;
+    --t-nota:14px;
+    --gutter:max(16px, env(safe-area-inset-left));
+    --ease:cubic-bezier(.16,1,.3,1);
   }
   *{box-sizing:border-box;}
-  html{scroll-behavior:smooth;}
-  body{margin:0; background:var(--abismo); color:var(--espuma); font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden;}
+  html{scroll-behavior:smooth; -webkit-text-size-adjust:100%; scrollbar-color:var(--linha) var(--abismo);}
+  body{margin:0; background:var(--abismo); color:var(--espuma); font-family:'Inter',sans-serif; font-size:var(--t-texto); line-height:1.55; -webkit-font-smoothing:antialiased; overflow-x:hidden; caret-color:var(--laranja); accent-color:var(--laranja);}
+  ::selection{background:var(--laranja); color:#fff;}
   button, input, select{font:inherit;}
-  .wrap{max-width:1080px; margin:0 auto; padding:0 16px;}
-  .titulo{font-family:'Barlow Condensed',sans-serif; font-style:italic; font-weight:800; text-transform:uppercase; letter-spacing:.01em; line-height:.95;}
+  button, a, label, select{-webkit-tap-highlight-color:transparent; touch-action:manipulation;}
+  a{text-underline-offset:3px;}
+  :focus-visible{outline:2px solid var(--brilho); outline-offset:3px;}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 var(--gutter);}
+  .titulo{font-family:'Barlow Condensed',sans-serif; font-style:italic; font-weight:800; text-transform:uppercase; letter-spacing:-.01em; line-height:.92; text-wrap:balance;}
   .oculto{display:none !important;}
+  /* O topo é fixo: ao pular para uma seção, o título não fica escondido atrás dele. */
+  section[id]{scroll-margin-top:68px;}
+  #provaEscolhida{scroll-margin-top:84px;}
 
   /* ---------- topo ---------- */
-  .topo{position:sticky; top:0; z-index:40; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 16px; background:rgba(1,34,54,.88); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-bottom:1px solid var(--linha);}
+  .topo{position:sticky; top:0; z-index:40; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px var(--gutter); padding-top:max(10px, env(safe-area-inset-top)); background:rgba(1,34,54,.9); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);}
   .marca{display:flex; align-items:center; gap:10px; color:inherit; text-decoration:none; min-width:0;}
   .marca img{width:36px; height:36px; border-radius:50%; flex:none;}
-  .marca span{font-family:'Barlow Condensed',sans-serif; font-style:italic; font-weight:700; text-transform:uppercase; letter-spacing:.06em; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .marca b{color:var(--laranja);}
+  .marca span{font-family:'Barlow Condensed',sans-serif; font-style:italic; font-weight:700; text-transform:uppercase; letter-spacing:.04em; font-size:16px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .marca b{color:var(--laranja-claro);}
 
   /* ---------- botões ---------- */
-  .botao{display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:14px 26px; border:none; border-radius:999px; background:var(--laranja); color:#fff; font-weight:700; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; text-decoration:none; transition:background .2s, transform .15s;}
-  .botao:hover{background:var(--laranja-claro);}
-  .botao:active{transform:scale(.97);}
+  .botao{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:52px; padding:14px 28px; border:none; border-radius:999px; background:var(--laranja); color:var(--abismo); font-weight:800; font-size:var(--t-texto); cursor:pointer; text-decoration:none; transition:background .2s, transform .2s var(--ease);}
+  .botao:active{transform:scale(.96);}
   .botao:disabled{opacity:.5; cursor:not-allowed; transform:none;}
-  .botao:focus-visible, .botao-sec:focus-visible{outline:2px solid var(--brilho); outline-offset:3px;}
-  .botao-mini{padding:9px 16px; font-size:13px; flex:none;}
-  .botao-sec{display:inline-flex; align-items:center; gap:6px; padding:9px 16px; border-radius:999px; border:1px solid var(--laranja); background:transparent; color:var(--laranja-claro); font-weight:700; font-size:14px; cursor:pointer;}
+  .botao-mini{min-height:44px; padding:10px 18px; font-size:16px; flex:none;}
+  .botao-sec{display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:10px 18px; border-radius:999px; border:2px solid var(--laranja); background:transparent; color:var(--brilho); font-weight:700; font-size:16px; cursor:pointer; text-decoration:none; transition:background .2s, transform .2s var(--ease);}
+  .botao-sec:active{transform:scale(.96); background:rgba(249,98,3,.18);}
   .botao-sec:disabled{opacity:.5; cursor:wait;}
+  @media (hover:hover){
+    .botao:hover{background:#ff7417;}
+    .botao-sec:hover{background:rgba(249,98,3,.14);}
+  }
 
   /* ---------- hero ---------- */
-  .hero{padding:48px 0 64px; background:
-      radial-gradient(1100px 520px at 85% -10%, rgba(251,154,20,.20), transparent 60%),
-      radial-gradient(900px 520px at -10% 110%, rgba(11,104,159,.55), transparent 70%),
-      linear-gradient(180deg, var(--oceano), var(--abismo));}
-  .hero-grid{display:grid; grid-template-columns:1.15fr .85fr; gap:40px; align-items:center;}
-  .kicker{display:flex; align-items:center; gap:12px; margin:0; font-family:'Barlow Condensed',sans-serif; font-style:italic; font-weight:700; text-transform:uppercase; letter-spacing:.14em; font-size:clamp(16px,2.4vw,22px);}
-  .kicker::before, .kicker::after{content:""; height:2px; width:36px; background:var(--laranja);}
-  .hero h1{font-size:clamp(58px,10vw,124px); margin:.08em 0 .04em; text-shadow:0 6px 30px rgba(0,0,0,.45);}
-  .hero .sub{margin:0; font-size:clamp(22px,3.4vw,34px);}
+  .hero{background:var(--oceano); padding-bottom:56px;}
+  .hero-foto{display:block; margin:0; overflow:hidden; background:var(--mar);}
+  .hero-foto img{display:block; width:100%; height:auto; aspect-ratio:1122/575; object-fit:cover; object-position:center 30%;}
+  .hero-grid{display:grid; gap:20px 56px; padding-top:28px;}
+  .hero h1{font-size:var(--t-display); margin:0;}
+  .hero h1 .pre{display:block; font-size:.3em; font-weight:700; letter-spacing:.02em; line-height:1.1; margin-bottom:.12em; color:var(--espuma);}
+  .hero .sub{margin:12px 0 0; font-size:var(--t-h3); line-height:1;}
   .hero .sub em{color:var(--laranja-claro); font-style:inherit;}
-  .faixa{display:inline-block; margin-top:22px; padding:10px 30px; background:linear-gradient(90deg,var(--laranja),var(--laranja-claro)); clip-path:polygon(4% 0,100% 0,96% 100%,0 100%); font-family:'Barlow Condensed',sans-serif; font-style:italic; font-weight:800; text-transform:uppercase; letter-spacing:.03em; font-size:clamp(20px,3.6vw,34px); color:#fff;}
-  .hero .local{margin:16px 0 0; color:var(--nevoa); line-height:1.6; max-width:520px;}
-  .hero .botao{margin-top:26px;}
-  .hero-arte img{display:block; width:100%; height:auto; max-width:440px; margin-left:auto; border-radius:16px; box-shadow:0 30px 80px rgba(0,0,0,.55); transform:rotate(1.5deg);}
-  @media (max-width:860px){
-    .hero-grid{grid-template-columns:1fr;}
-    .hero-arte img{margin:8px auto 0; max-width:400px; transform:none;}
+  .faixa{display:inline-block; margin-top:20px; padding:10px 28px 10px 22px; background:var(--laranja); clip-path:polygon(4% 0,100% 0,96% 100%,0 100%); font-family:'Barlow Condensed',sans-serif; font-style:italic; font-weight:800; text-transform:uppercase; font-size:var(--t-h3); line-height:1.1; color:#fff;}
+  .hero-info{align-self:end;}
+  .hero .local{margin:0; line-height:1.5; max-width:40ch;}
+  .hero .local strong{display:block; font-size:20px;}
+  .hero .acoes{display:flex; flex-wrap:wrap; align-items:center; gap:12px 20px; margin-top:22px;}
+  .link-mapa{color:var(--brilho); font-weight:600;}
+  @media (min-width:880px){
+    .hero-foto img{aspect-ratio:auto; max-height:min(58vh, 560px);}
+    .hero-grid{grid-template-columns:1.75fr 1fr; padding-top:44px;}
   }
-  .brilho-linha{height:2px; max-width:900px; margin:0 auto; background:radial-gradient(closest-side, var(--brilho), var(--laranja) 45%, transparent);}
+  @media (max-width:879px){
+    .hero-foto img{animation:deriva 1.6s var(--ease) both;}
+  }
+  @keyframes deriva{from{transform:scale(1.08);} to{transform:scale(1);}}
 
   /* ---------- blocos ---------- */
   .bloco{padding:72px 0;}
-  .bloco h2{font-size:clamp(36px,6vw,56px); margin:0 0 10px;}
-  .bloco h2 em{color:var(--laranja-claro); font-style:inherit;}
-  .intro{color:var(--nevoa); max-width:640px; margin:0 0 32px; line-height:1.6;}
+  .bloco h2{font-size:var(--t-h2); margin:0 0 14px;}
+  .intro{max-width:60ch; margin:0 0 32px; line-height:1.6;}
+  @media (min-width:880px){ .bloco{padding:120px 0;} }
 
-  .provas{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px;}
-  .prova{position:relative; overflow:hidden; padding:22px 22px 22px 26px; border:1px solid var(--linha); border-radius:var(--raio); background:linear-gradient(160deg,var(--mar),var(--oceano));}
-  .prova::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--laranja);}
-  .prova .tag{font-size:11px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--brilho);}
-  .prova h3{font-size:30px; margin:6px 0 8px;}
-  .prova p{margin:0; color:var(--nevoa); line-height:1.5; font-size:14.5px;}
+  /* Provas: lista editorial; cada prova já leva ao formulário com ela marcada. */
+  .lista-provas{list-style:none; margin:0; padding:0; display:grid; gap:36px;}
+  .lista-provas h3{font-size:var(--t-h3); margin:0 0 6px;}
+  .lista-provas p{margin:0 0 14px; max-width:52ch;}
+  .lista-provas .tipo{font-weight:700; color:var(--brilho);}
+  .prova-acoes{display:flex; flex-wrap:wrap; gap:10px;}
+  @media (min-width:880px){
+    .lista-provas{grid-template-columns:1fr 1fr; gap:48px 64px;}
+  }
 
-  .agenda{list-style:none; padding:0; margin:0; max-width:720px;}
-  .agenda li{display:grid; grid-template-columns:130px 1fr; gap:16px; align-items:baseline; padding:16px 0; border-bottom:1px solid var(--linha); line-height:1.5;}
-  .agenda .hora{font-family:'Barlow Condensed',sans-serif; font-style:italic; font-weight:800; font-size:28px; color:var(--laranja-claro);}
-  .agenda span.desc{color:var(--nevoa);}
-  @media (max-width:480px){ .agenda li{grid-template-columns:1fr; gap:2px;} }
+  /* Equipe: a arte inteira, para salvar e mandar. */
+  .equipe{background:var(--mar);}
+  .equipe-grid{display:grid; gap:28px; align-items:center;}
+  .equipe-arte img{display:block; width:100%; max-width:280px; height:auto; border-radius:var(--raio);}
+  @media (min-width:880px){ .equipe-arte img{max-width:420px;} }
+  .equipe .acoes{display:flex; flex-wrap:wrap; gap:12px; margin-top:8px;}
+  @media (min-width:880px){ .equipe-grid{grid-template-columns:1fr 1fr; gap:64px;} .equipe-arte img{margin-left:auto;} }
 
-  .estrutura{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; list-style:none; padding:0; margin:0;}
-  .estrutura li{padding:18px; border:1px solid var(--linha); border-radius:var(--raio); background:rgba(10,74,116,.35); line-height:1.5; font-size:14.5px; color:var(--nevoa);}
-  .estrutura strong{display:block; margin-bottom:4px; color:var(--espuma); font-size:15.5px;}
-  .aviso{margin-top:24px; padding:18px 20px; border-left:4px solid var(--laranja); border-radius:0 var(--raio) var(--raio) 0; background:rgba(249,98,3,.08); line-height:1.6;}
-  .apoio{margin-top:24px; color:var(--nevoa); font-size:14px; line-height:1.7;}
+
+  /* Fotos de Garopaba (Flickr, CC BY 2.0, crédito no rodapé). */
+  .prog-grid{display:grid; gap:40px; align-items:start;}
+  .foto-lugar{margin:0;}
+  .foto-lugar img{display:block; width:100%; height:auto; border-radius:var(--raio); aspect-ratio:3/2; object-fit:cover;}
+  .foto-lugar figcaption, .faixa-foto figcaption{margin-top:10px; color:var(--nevoa); font-size:var(--t-nota);}
+  .faixa-foto{margin:0;}
+  .faixa-foto img{display:block; width:100%; height:auto; aspect-ratio:4/3; object-fit:cover; border-radius:var(--raio);}
+  @media (min-width:880px){
+    .prog-grid{grid-template-columns:1.2fr 1fr; gap:64px;}
+    .faixa-foto img{aspect-ratio:21/9;}
+  }
+  .creditos{max-width:70ch; margin:16px auto 0; font-size:var(--t-nota); line-height:1.6;}
+  .agenda{list-style:none; padding:0; margin:0; display:grid; gap:26px; max-width:760px;}
+  .agenda li{display:grid; grid-template-columns:150px 1fr; gap:16px; align-items:baseline;}
+  .agenda .hora{font-family:'Barlow Condensed',sans-serif; font-style:italic; font-weight:800; font-size:var(--t-h3); line-height:1; color:var(--laranja-claro);}
+  .agenda strong{display:block; font-size:20px;}
+  @media (max-width:520px){ .agenda li{grid-template-columns:1fr; gap:4px;} }
+
+  .estrutura{display:grid; gap:24px 48px; list-style:none; padding:0; margin:0;}
+  .estrutura strong{display:block; margin-bottom:2px; font-size:20px;}
+  @media (min-width:720px){ .estrutura{grid-template-columns:1fr 1fr;} }
+  .aviso{margin:40px 0 0; padding:22px; border-radius:var(--raio); background:rgba(249,98,3,.13); line-height:1.6; max-width:62ch;}
+  .apoio{margin-top:28px; color:var(--nevoa); font-size:var(--t-nota); line-height:1.7; max-width:62ch;}
 
   /* ---------- formulário ---------- */
-  .form-card{max-width:760px; padding:clamp(18px,4vw,36px); border:1px solid var(--linha); border-radius:20px; background:var(--oceano);}
-  .legenda, .campo label{font-size:12.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--nevoa);}
-  .campo{display:flex; flex-direction:column; gap:6px; margin-bottom:16px;}
-  .campo input, .campo select{width:100%; padding:13px 14px; border:1px solid var(--linha); border-radius:10px; background:var(--abismo); color:var(--espuma); font-size:16px;}
+  .form-card{max-width:760px; padding:clamp(18px,4vw,36px); border-radius:20px; background:var(--oceano);}
+  .legenda, .campo label{font-size:16px; font-weight:600; color:var(--espuma);}
+  .campo{display:flex; flex-direction:column; gap:6px; margin-bottom:18px;}
+  .campo input, .campo select{width:100%; min-height:52px; padding:13px 14px; border:1px solid var(--linha); border-radius:12px; background:var(--abismo); color:var(--espuma); font-size:16px;}
+  .campo input::placeholder{color:#7f9bb3;}
   .campo input:focus, .campo select:focus{outline:2px solid var(--laranja); outline-offset:1px; border-color:transparent;}
   .campo select:disabled{opacity:.75;}
   .linha2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
-  @media (max-width:560px){ .linha2{grid-template-columns:1fr;} }
-  .escolha-prova{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px; margin:8px 0 22px;}
+  @media (max-width:560px){ .linha2{grid-template-columns:1fr; gap:0;} }
+  .escolha-prova{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:10px; margin:10px 0 24px;}
   .opcao-prova{position:relative;}
   .opcao-prova input{position:absolute; opacity:0; pointer-events:none;}
-  .opcao-prova span{display:block; height:100%; padding:14px; border:1px solid var(--linha); border-radius:12px; background:var(--abismo); font-weight:600; line-height:1.3; cursor:pointer; transition:border-color .15s, background .15s;}
-  .opcao-prova small{display:block; margin-top:3px; color:var(--nevoa); font-weight:500;}
-  .opcao-prova input:checked + span{border-color:var(--laranja); background:rgba(249,98,3,.12); box-shadow:inset 0 0 0 1px var(--laranja);}
+  .opcao-prova span{display:block; height:100%; min-height:56px; padding:14px 16px; border-radius:12px; background:var(--abismo); font-weight:600; line-height:1.3; cursor:pointer; transition:border-color .15s, background .15s;}
+  .opcao-prova small{display:block; margin-top:3px; color:var(--nevoa); font-weight:500; font-size:var(--t-nota);}
+  .opcao-prova input:checked + span{background:rgba(249,98,3,.16); box-shadow:inset 0 0 0 2px var(--laranja);} /* taste-skill-ignore: anel de seleção, não profundidade */
   .opcao-prova input:focus-visible + span{outline:2px solid var(--brilho); outline-offset:2px;}
-  .atleta{margin-bottom:12px; padding:16px; border:1px solid var(--linha); border-radius:12px; background:rgba(1,34,54,.5);}
-  .atleta h4{margin:0 0 12px; font-family:'Barlow Condensed',sans-serif; font-style:italic; font-weight:700; text-transform:uppercase; letter-spacing:.02em; font-size:20px;}
+  .escolhida{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; margin:0 0 18px; padding:14px 16px; border-radius:12px; background:rgba(249,98,3,.16); font-size:18px;}
+  .link-troca{min-height:44px; padding:0 4px; border:none; background:none; color:var(--brilho); font-weight:700; text-decoration:underline; text-underline-offset:3px; cursor:pointer;}
+  .atleta{margin-bottom:12px; padding:16px; border-radius:12px; background:var(--abismo);}
+  .atleta h4{margin:0 0 12px; font-family:'Barlow Condensed',sans-serif; font-style:italic; font-weight:700; text-transform:uppercase; font-size:22px;}
   .atleta h4 em{color:var(--laranja-claro); font-style:inherit;}
   .declaro{display:flex; gap:12px; align-items:flex-start; margin:18px 0; line-height:1.5; cursor:pointer;}
-  .declaro input{width:20px; height:20px; margin-top:2px; flex:none; accent-color:var(--laranja);}
-  .resumo{margin:8px 0 18px; padding-top:16px; border-top:1px dashed var(--linha);}
+  .declaro input{width:24px; height:24px; margin-top:1px; flex:none;}
+  .resumo{margin:8px 0 18px; padding:16px; border-radius:12px; background:var(--abismo);}
+  .resumo:empty{display:none;}
   .resumo ul{list-style:none; padding:0; margin:0 0 8px;}
-  .resumo li{display:flex; justify-content:space-between; gap:12px; padding:6px 0; font-size:15px;}
+  .resumo li{display:flex; justify-content:space-between; gap:12px; padding:5px 0;}
   .resumo li span:last-child{text-align:right;}
   .resumo .isento{color:var(--ok);}
   .resumo .barrado{color:var(--erro);}
   .resumo .total{display:flex; justify-content:space-between; padding-top:8px; font-weight:800; font-size:20px;}
-  .resumo .nota{margin:8px 0 0; color:var(--nevoa); font-size:13.5px; line-height:1.5;}
-  .msg{min-height:22px; margin-top:12px; font-size:14.5px; line-height:1.5;}
+  .resumo .nota{margin:8px 0 0; color:var(--nevoa); font-size:var(--t-nota); line-height:1.5;}
+  #btnEnviar{width:100%;}
+  @media (min-width:560px){ #btnEnviar{width:auto;} }
+  .msg{min-height:22px; margin-top:12px; font-size:16px; line-height:1.5;}
   .msg.erro{color:var(--erro);}
-  .pix{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:12px 0; padding:14px; border:1px solid var(--linha); border-radius:12px; background:var(--abismo);}
-  .pix code{flex:1 1 200px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:15px; word-break:break-all;}
+  .pix{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:12px 0; padding:14px; border-radius:12px; background:var(--abismo);}
+  .pix code{flex:1 1 200px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:16px; word-break:break-all;}
   #confirmacao{outline:none;}
   #confirmacao p{line-height:1.6;}
-  #confirmacao a{color:var(--laranja-claro);}
+  #confirmacao a{color:var(--brilho);}
 
   /* ---------- inscritos ---------- */
   .cab-lista{display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap;}
-  .grupo-prova{margin-bottom:30px;}
-  .grupo-prova h3{display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:0 0 6px; padding-bottom:6px; border-bottom:2px solid var(--laranja); font-size:26px;}
-  .grupo-prova h3 small{font-family:'Inter',sans-serif; font-style:normal; font-weight:600; font-size:13px; text-transform:none; color:var(--nevoa); white-space:nowrap;}
+  .grupo-prova{margin-bottom:36px;}
+  .grupo-prova h3{display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:0 0 8px; padding-bottom:6px; border-bottom:2px solid var(--laranja); font-size:var(--t-h3);}
+  .grupo-prova h3 small{font-family:'Inter',sans-serif; font-style:normal; font-weight:600; font-size:var(--t-nota); text-transform:none; color:var(--nevoa); white-space:nowrap;}
   .inscritos{list-style:none; padding:0; margin:0;}
-  .inscritos li{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(--linha); font-size:15px;}
+  .inscritos li{display:flex; justify-content:space-between; align-items:center; gap:12px; padding:9px 0;}
   .equipe-bloco{padding:12px 0 4px;}
   .equipe-bloco > strong{display:block; color:var(--brilho);}
-  .equipe-bloco .inscritos li{padding:7px 0 7px 12px;}
-  .selo{flex:none; padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:700; letter-spacing:.06em; text-transform:uppercase;}
-  .selo.ok{background:rgba(52,211,153,.14); color:var(--ok);}
-  .selo.pend{background:rgba(255,210,122,.14); color:var(--brilho);}
-  .selo.isento{background:rgba(159,183,204,.16); color:var(--nevoa);}
+  .equipe-bloco .inscritos li{padding:6px 0 6px 14px;}
+  .selo{flex:none; padding:3px 12px; border-radius:999px; font-size:var(--t-nota); font-weight:700;}
+  .selo.ok{background:rgba(52,211,153,.16); color:var(--ok);}
+  .selo.pend{background:rgba(255,210,122,.16); color:var(--brilho);}
+  .selo.isento{background:rgba(169,192,212,.16); color:var(--nevoa);}
   .vazio{color:var(--nevoa); padding:12px 0;}
 
   /* ---------- rodapé ---------- */
-  footer{padding:40px 16px 56px; border-top:1px solid var(--linha); text-align:center; color:var(--nevoa); font-size:14px; line-height:1.8;}
-  footer a{color:var(--laranja-claro);}
-  .link-admin{padding:0; border:none; background:none; color:var(--nevoa); text-decoration:underline; font-size:13px; cursor:pointer;}
+  footer{padding:56px var(--gutter) 64px; background:var(--oceano); text-align:center; color:var(--nevoa); font-size:var(--t-nota); line-height:2;}
+  footer .nome{display:block; margin-bottom:12px; font-size:var(--t-h3); color:var(--espuma);}
+  footer a{color:var(--brilho);}
+  .link-admin{padding:0; border:none; background:none; color:var(--nevoa); text-decoration:underline; font-size:var(--t-nota); cursor:pointer;}
+
+  /* ---------- barra de inscrição no celular ---------- */
+  .barra{display:none;}
+  @media (max-width:879px){
+    .barra{display:flex; gap:10px; position:fixed; left:0; right:0; bottom:0; z-index:35; padding:10px var(--gutter); padding-bottom:max(10px, env(safe-area-inset-bottom)); background:var(--abismo); box-shadow:0 -8px 24px rgba(0,0,0,.28); /* taste-skill-ignore: barra fixa flutua sobre o conteúdo */ transform:translateY(110%); transition:transform .35s var(--ease);}
+    .barra.visivel{transform:none;}
+    .barra .botao{flex:1; min-height:50px;}
+    .barra .botao-sec{flex:none; min-height:50px;}
+    footer{padding-bottom:calc(96px + env(safe-area-inset-bottom));}
+  }
 
   /* ---------- painel admin ---------- */
-  .admin{display:none; position:fixed; inset:0; z-index:100; overflow-y:auto; padding:24px 16px 60px; background:var(--abismo);}
+  .admin{display:none; position:fixed; inset:0; z-index:100; overflow-y:auto; padding:24px var(--gutter) 60px; padding-top:max(24px, env(safe-area-inset-top)); background:var(--abismo);}
   .admin.aberto{display:block;}
   .admin-login{max-width:380px; margin:8vh auto 0;}
-  .admin-login h2{font-size:40px; margin:16px 0;}
+  .admin-login h2{font-size:44px; margin:16px 0;}
   .admin-topo{display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:16px;}
-  .admin-topo h2{font-size:34px; margin:0;}
-  .totais{display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px;}
-  .totais div{padding:10px 14px; border:1px solid var(--linha); border-radius:10px; background:var(--oceano); font-size:13px; color:var(--nevoa);}
-  .totais b{display:block; font-size:20px; color:var(--espuma);}
-  .tabela-wrap{overflow-x:auto; border:1px solid var(--linha); border-radius:12px;}
-  .tabela-wrap table{width:100%; min-width:900px; border-collapse:collapse; font-size:14px;}
+  .admin-topo h2{font-size:36px; margin:0;}
+  .totais{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-bottom:16px;}
+  .totais div{padding:12px 14px; border-radius:12px; background:var(--oceano); font-size:var(--t-nota); color:var(--nevoa);}
+  .totais b{display:block; font-size:22px; color:var(--espuma);}
+  .tabela-wrap{overflow-x:auto; border-radius:12px; background:var(--oceano);}
+  .tabela-wrap table{width:100%; min-width:900px; border-collapse:collapse; font-size:16px;}
   .tabela-wrap th, .tabela-wrap td{padding:10px 12px; text-align:left; border-bottom:1px solid var(--linha); white-space:nowrap;}
-  .tabela-wrap th{position:sticky; top:0; background:var(--oceano); font-size:11.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--nevoa);}
-  .tabela-wrap td a{color:var(--laranja-claro);}
+  .tabela-wrap th{position:sticky; top:0; background:var(--oceano); font-size:var(--t-nota); color:var(--nevoa);}
+  .tabela-wrap td a{color:var(--brilho);}
+  .alterna-pago.pago{border-color:var(--ok); color:var(--ok);}
+  /* No celular a tabela vira uma ficha por atleta: é ali que o PIX é conferido. */
+  @media (max-width:760px){
+    .tabela-wrap{overflow:visible; background:none;}
+    .tabela-wrap table{min-width:0;}
+    .tabela-wrap thead{display:none;}
+    .tabela-wrap tbody, .tabela-wrap tr, .tabela-wrap td{display:block;}
+    .tabela-wrap tr{display:flex; flex-direction:column; margin-bottom:12px; padding:14px 16px; border-radius:14px; background:var(--oceano);}
+    .tabela-wrap td.cel-nome{order:-1;}
+    .tabela-wrap td{display:flex; justify-content:space-between; gap:16px; padding:5px 0; border:none; white-space:normal; text-align:right;}
+    .tabela-wrap td::before{content:attr(data-label); color:var(--nevoa); text-align:left; flex:none;}
+    .tabela-wrap td.cel-nome{display:block; padding:0 0 6px; text-align:left; font-weight:700; font-size:20px;}
+    .tabela-wrap td.cel-nome::before{display:none;}
+    .tabela-wrap td.cel-pagamento{display:block; padding-top:10px; text-align:left;}
+    .tabela-wrap td.cel-pagamento::before{display:none;}
+    .tabela-wrap td.cel-pagamento .botao-sec{width:100%; min-height:50px;}
+  }
+
+  /* ---------- entrada das seções ---------- */
+  /* Só anima quando o JS confirma que vai revelar: sem script, tudo aparece. */
+  .anima .revela{opacity:0; transform:translateY(22px); transition:opacity .7s var(--ease), transform .7s var(--ease); transition-delay:calc(var(--i, 0) * 70ms);}
+  .anima .revela.visto{opacity:1; transform:none;}
 
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto;}
-    .botao, .opcao-prova span{transition:none;}
+    *, *::before, *::after{animation:none !important; transition:none !important;}
+    .anima .revela{opacity:1; transform:none;}
   }
 </style>
 </head>
@@ -193,81 +278,117 @@
 </header>
 
 <section class="hero">
+  <picture class="hero-foto">
+    <source srcset="/assets/raia-foto.webp" type="image/webp">
+    <img src="/assets/raia-foto.jpg" width="1122" height="575" fetchpriority="high" alt="Garopaba vista do mar, com a igreja no morro e nadadores na água, e um atleta de touca e óculos em primeiro plano.">
+  </picture>
   <div class="wrap hero-grid">
     <div>
-      <p class="kicker">Inauguração da</p>
-      <h1 class="titulo">Primeira Raia</h1>
+      <h1 class="titulo"><span class="pre">Inauguração da</span> Primeira raia</h1>
       <p class="sub titulo">de treinamento em águas abertas <em>em Garopaba</em></p>
       <div class="faixa">Sábado • 05 de dezembro</div>
-      <p class="local">Deck Central · Garopaba/SC · a partir das 7h. Com a Corporação de Bombeiros de Garopaba e atletas convidados.</p>
-      <button type="button" class="botao" data-alvo="inscricao">Quero me inscrever →</button>
     </div>
-    <div class="hero-arte">
-      <img src="/assets/arte-raia.jpg" width="1122" height="1402" alt="Arte oficial: Inauguração da primeira raia de treinamento em águas abertas em Garopaba, sábado, 05 de dezembro. Revezamento misto 4×400 m, aquathlon 400 m de natação + 2 km de corrida e travessias de 2, 3 e 4 km.">
+    <div class="hero-info">
+      <p class="local"><strong>Deck Central, Garopaba/SC</strong>A partir das 7h, com a Corporação de Bombeiros de Garopaba e atletas convidados.</p>
+      <div class="acoes">
+        <button type="button" class="botao" data-alvo="inscricao">Quero me inscrever</button>
+        <a class="link-mapa" href="https://www.google.com/maps/search/?api=1&amp;query=Deck+Central+Garopaba+SC" target="_blank" rel="noopener">Ver no mapa</a>
+      </div>
     </div>
   </div>
 </section>
-<div class="brilho-linha"></div>
 
 <section class="bloco" id="provas">
   <div class="wrap">
-    <h2 class="titulo">As <em>provas</em></h2>
-    <p class="intro">R$ 80 por pessoa, valendo para todas as provas que fizer. Atletas de 12 a 16 anos da assessoria ou do IFSC não pagam.</p>
-    <div class="provas">
-      <article class="prova">
-        <span class="tag">Individual</span>
+    <h2 class="titulo revela">As provas</h2>
+    <p class="intro revela">R$ 80 por pessoa, valendo para todas as provas que fizer. Atletas de 12 a 16 anos da assessoria ou do IFSC não pagam.</p>
+    <ul class="lista-provas">
+      <li class="revela">
         <h3 class="titulo">Travessias</h3>
-        <p>2 km · 3 km · 4 km. Largada em horário a combinar, depois dos revezamentos, para quem quiser fazer as duas provas.</p>
-      </article>
-      <article class="prova">
-        <span class="tag">Equipe de 4</span>
+        <p><span class="tipo">Individual.</span> 2, 3 ou 4 km, com largada em horário a combinar, depois dos revezamentos, para quem quiser fazer as duas provas.</p>
+        <div class="prova-acoes">
+          <button type="button" class="botao-sec" data-prova="travessia_2k">Inscrever: 2 km</button>
+          <button type="button" class="botao-sec" data-prova="travessia_3k">3 km</button>
+          <button type="button" class="botao-sec" data-prova="travessia_4k">4 km</button>
+        </div>
+      </li>
+      <li class="revela">
         <h3 class="titulo">Revezamento misto 4×400 m</h3>
-        <p>Dois homens e duas mulheres. Sempre larga uma mulher, depois homem, mulher, homem.</p>
-      </article>
-      <article class="prova">
-        <span class="tag">Individual</span>
+        <p><span class="tipo">Equipe de 4.</span> Dois homens e duas mulheres. Sempre larga uma mulher, depois homem, mulher, homem.</p>
+        <div class="prova-acoes"><button type="button" class="botao-sec" data-prova="revezamento_misto">Inscrever equipe</button></div>
+      </li>
+      <li class="revela">
         <h3 class="titulo">Aquathlon</h3>
-        <p>400 m de natação + 2 km de corrida.</p>
-      </article>
-      <article class="prova">
-        <span class="tag">Equipe de 4</span>
+        <p><span class="tipo">Individual.</span> 400 m de natação e 2 km de corrida.</p>
+        <div class="prova-acoes"><button type="button" class="botao-sec" data-prova="aquathlon_solo">Inscrever</button></div>
+      </li>
+      <li class="revela">
         <h3 class="titulo">Aquathlon 4×400 m / 2 km</h3>
-        <p>Equipes de quatro atletas, mistas ou não: cada um nada 400 m e corre 2 km.</p>
-      </article>
+        <p><span class="tipo">Equipe de 4, mista ou não.</span> Cada um nada 400 m e corre 2 km.</p>
+        <div class="prova-acoes"><button type="button" class="botao-sec" data-prova="aquathlon_equipe">Inscrever equipe</button></div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="bloco equipe" id="equipe">
+  <div class="wrap equipe-grid">
+    <div class="revela">
+      <h2 class="titulo">Monte sua equipe</h2>
+      <p class="intro">O revezamento e o aquathlon em equipe precisam de quatro atletas. Mande a página para quem vai nadar com você, ou salve a arte oficial e poste.</p>
+      <div class="acoes">
+        <button type="button" class="botao" id="compartilhar">Mandar para a equipe</button>
+        <a class="botao-sec" href="/assets/arte-raia.jpg" download="inauguracao-raia-garopaba.jpg">Baixar a arte</a>
+      </div>
+    </div>
+    <div class="equipe-arte revela">
+      <img src="/assets/arte-raia.jpg" width="1122" height="1402" loading="lazy" decoding="async" alt="Arte oficial: Inauguração da primeira raia de treinamento em águas abertas em Garopaba, sábado, 05 de dezembro. Revezamento misto 4×400 m, aquathlon 400 m de natação + 2 km de corrida e travessias de 2, 3 e 4 km.">
     </div>
   </div>
 </section>
 
 <section class="bloco" id="programacao">
-  <div class="wrap">
-    <h2 class="titulo">A <em>programação</em></h2>
+  <div class="wrap prog-grid">
+    <div>
+    <h2 class="titulo revela">A programação</h2>
     <ol class="agenda">
-      <li><span class="hora">7h00</span><div><strong>Concentração</strong><br><span class="desc">Chegada dos atletas e equipes ao Deck Central.</span></div></li>
-      <li><span class="hora">7h30–8h30</span><div><strong>Aquathlon e revezamentos</strong><br><span class="desc">Aquathlon individual, aquathlon em equipe e revezamento misto 4×400 m.</span></div></li>
-      <li><span class="hora">A combinar</span><div><strong>Largada das travessias</strong><br><span class="desc">2 km, 3 km e 4 km, depois dos revezamentos, para quem fizer as duas provas.</span></div></li>
-      <li><span class="hora">Depois</span><div><strong>Café pós-evento</strong><br><span class="desc">Hidratação e café para todos os participantes.</span></div></li>
+      <li class="revela"><span class="hora">7h00</span><div><strong>Concentração</strong>Chegada dos atletas e equipes ao Deck Central.</div></li>
+      <li class="revela"><span class="hora">7h30–8h30</span><div><strong>Aquathlon e revezamentos</strong>Aquathlon individual, aquathlon em equipe e revezamento misto 4×400 m.</div></li>
+      <li class="revela"><span class="hora">A combinar</span><div><strong>Largada das travessias</strong>2 km, 3 km e 4 km, depois dos revezamentos, para quem fizer as duas provas.</div></li>
+      <li class="revela"><span class="hora">Depois</span><div><strong>Café pós-evento</strong>Hidratação e café para todos os participantes.</div></li>
     </ol>
+    </div>
+    <figure class="foto-lugar revela">
+      <img src="/assets/garopaba.jpg" width="1024" height="683" loading="lazy" decoding="async" alt="Rua de pedra no centro histórico de Garopaba, com um casarão branco e a torre da igreja ao fundo, em preto e branco.">
+      <figcaption>O centro histórico de Garopaba.</figcaption>
+    </figure>
   </div>
 </section>
 
+<div class="wrap">
+  <figure class="faixa-foto revela">
+    <img src="/assets/garopaba-sc.jpg" width="1024" height="768" loading="lazy" decoding="async" alt="Litoral de Garopaba visto do alto: morros verdes, dunas, praia longa e mar com ondas.">
+  </figure>
+</div>
+
 <section class="bloco" id="estrutura">
   <div class="wrap">
-    <h2 class="titulo">Estrutura e <em>segurança</em></h2>
+    <h2 class="titulo revela">Estrutura e segurança</h2>
     <ul class="estrutura">
-      <li><strong>Raia e boias de navegação</strong>A raia oficial montada para a inauguração, mais boias emprestadas pelo Circuito Ocean. Uma arena colorida na água.</li>
-      <li><strong>Suporte de segurança</strong>Apoio da Corporação de Bombeiros de Garopaba, que, se a agenda permitir, fará uma apresentação de salvamento.</li>
-      <li><strong>Hidratação e café</strong>Hidratação durante o evento e café pós-evento.</li>
-      <li><strong>Área reservada</strong>Duas tendas e um espaço reservado para receber atletas e equipes com conforto e segurança.</li>
+      <li class="revela"><strong>Raia e boias de navegação</strong>A raia oficial montada para a inauguração, mais boias emprestadas pelo Circuito Ocean. Uma arena colorida na água.</li>
+      <li class="revela"><strong>Suporte de segurança</strong>Apoio da Corporação de Bombeiros de Garopaba, que, se a agenda permitir, fará uma apresentação de salvamento.</li>
+      <li class="revela"><strong>Hidratação e café</strong>Hidratação durante o evento e café pós-evento.</li>
+      <li class="revela"><strong>Área reservada</strong>Duas tendas e um espaço reservado para receber atletas e equipes com conforto e segurança.</li>
     </ul>
-    <p class="aviso"><strong>Evento para os atletas da nossa assessoria e convidados.</strong> Para a segurança de todos, as provas são para quem já tem experiência em natação em águas abertas. Grupos de fora, como professores e estudantes do IFSC, são bem-vindos para montar equipe: é só se inscrever, e a organização acomoda.</p>
+    <p class="aviso revela"><strong>Evento para os atletas da nossa assessoria e convidados.</strong> Para a segurança de todos, as provas são para quem já tem experiência em natação em águas abertas. Grupos de fora, como professores e estudantes do IFSC, são bem-vindos para montar equipe: é só se inscrever, e a organização acomoda.</p>
     <p class="apoio">Apoio: Secretaria de Esporte, Cultura e Lazer de Garopaba · Federação de Triathlon de Santa Catarina · Corpo de Bombeiros Militar de SC · Fesporte · Maçãs Cooperserra · Circuito Ocean.<br>Realização: Madruga Sports Ultra e Comunidade Sisrun Openwater.</p>
   </div>
 </section>
 
 <section class="bloco" id="inscricao">
   <div class="wrap">
-    <h2 class="titulo">Faça sua <em>inscrição</em></h2>
-    <p class="intro">R$ 80 por pessoa, pagos por PIX, valendo para todas as provas: quem já se inscreveu numa prova não paga de novo nas outras. Atletas de 12 a 16 anos da assessoria ou do IFSC não pagam. Inscrições até 04/12, às 23h59.</p>
+    <h2 class="titulo revela">Faça sua inscrição</h2>
+    <p class="intro revela">R$ 80 por pessoa, pagos por PIX, valendo para todas as provas: quem já se inscreveu numa prova não paga de novo nas outras. Atletas de 12 a 16 anos da assessoria ou do IFSC não pagam. Inscrições até 04/12, às 23h59.</p>
     <div class="form-card">
       <div id="encerradas" class="oculto">
         <h3 class="titulo" style="font-size:34px; margin:0 0 8px;">Inscrições encerradas</h3>
@@ -277,6 +398,8 @@
       <form id="formInscricao" novalidate>
         <span class="legenda" id="legendaProva">Prova</span>
         <div class="escolha-prova" id="escolhaProva" role="radiogroup" aria-labelledby="legendaProva"></div>
+
+        <p id="provaEscolhida" class="escolhida oculto" aria-live="polite"><span>Prova: <strong id="provaEscolhidaNome"></strong></span> <button type="button" class="link-troca" id="trocarProva">trocar</button></p>
 
         <div id="blocoIndividual" class="oculto">
           <div class="campo"><label for="indNome">Nome completo</label><input id="indNome" autocomplete="name" maxlength="80"></div>
@@ -309,7 +432,7 @@
       </form>
 
       <div id="confirmacao" class="oculto" tabindex="-1">
-        <h3 class="titulo" style="font-size:38px; margin:0 0 8px;">Inscrição <em style="color:var(--laranja-claro); font-style:inherit;">recebida!</em></h3>
+        <h3 class="titulo" style="font-size:38px; margin:0 0 8px;">Inscrição recebida!</h3>
         <p id="confTexto"></p>
         <div id="confPagamento">
           <p>Faça o PIX de <strong id="confTotal"></strong> para a chave:</p>
@@ -325,7 +448,7 @@
 <section class="bloco" id="inscritos">
   <div class="wrap">
     <div class="cab-lista">
-      <h2 class="titulo">Inscritos</h2>
+      <h2 class="titulo revela">Inscritos</h2>
       <span class="selo pend" id="totalInscritos"></span>
     </div>
     <p class="intro">Confirmado = PIX recebido pela organização (ou atleta isento). Quem está em mais de uma prova fica confirmado em todas quando o PIX é recebido. A conferência é manual e pode levar algumas horas.</p>
@@ -334,10 +457,17 @@
 </section>
 
 <footer>
+  <span class="nome titulo">Inauguração da primeira raia · Garopaba</span>
   <div>Realização: Madruga Sports Ultra · Comunidade Sisrun Openwater</div>
   <div>Dúvidas: <a href="https://wa.me/554891311234" target="_blank" rel="noopener">WhatsApp da assessoria, +55 48 9131-1234</a></div>
   <div><a href="/">Coleção 2026 da assessoria</a> · <button type="button" class="link-admin" id="abrirAdmin">Área restrita</button></div>
+  <p class="creditos">Fotos de Garopaba: <a href="https://www.flickr.com/photos/55953988@N00/15249296685">“Garopaba”</a>, de deltafrut, e <a href="https://www.flickr.com/photos/23915638@N05/3236914301">“Garopaba - SC”</a>, de Renato A. Costa, ambas <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>, via Flickr.</p>
 </footer>
+
+<div class="barra" id="barra">
+  <button type="button" class="botao" data-alvo="inscricao">Inscrever-se · R$ 80</button>
+  <button type="button" class="botao-sec" id="compartilharBarra" aria-label="Enviar a página para a equipe">Enviar</button>
+</div>
 
 <div class="admin" id="admin" role="dialog" aria-modal="true" aria-label="Área restrita">
   <div id="adminLogin" class="admin-login">
@@ -530,6 +660,8 @@
     $('blocoComum').classList.toggle('oculto', !prova);
     $('declaroEquipe').classList.toggle('oculto', !emEquipe);
     $('whatsLabel').textContent = emEquipe ? 'WhatsApp do responsável' : 'WhatsApp';
+    $('provaEscolhida').classList.toggle('oculto', !prova);
+    $('provaEscolhidaNome').textContent = prova ? PROVAS[prova].nome : '';
     if(emEquipe) montarAtletasEquipe(prova);
     atualizarResumo();
   }
@@ -903,20 +1035,21 @@
       } else if(i.isento){
         pagamento = '<span class="selo isento">Isento</span>';
       } else {
-        pagamento = '<button type="button" class="botao-sec alterna-pago" data-id="' + esc(i.id) + '" data-pago="' + (i.pago ? '1' : '0') + '">' +
-          (i.pago ? '✓ Pago · desfazer' : 'Marcar pago') + '</button>';
+        pagamento = '<button type="button" class="botao-sec alterna-pago' + (i.pago ? ' pago' : '') + '" data-id="' + esc(i.id) + '" data-pago="' + (i.pago ? '1' : '0') + '">' +
+          (i.pago ? 'Pago · desfazer' : 'Marcar pago') + '</button>';
       }
+      // Os data-label viram os rótulos da ficha no celular, via CSS.
       return '<tr>' +
-        '<td>' + esc(PROVAS[i.prova] ? PROVAS[i.prova].nome : i.prova) + '</td>' +
-        '<td>' + esc(i.equipe || '—') + '</td>' +
-        '<td>' + esc(i.ordem || '') + '</td>' +
-        '<td>' + esc(i.nome) + '</td>' +
-        '<td>' + esc(i.sexo) + '</td>' +
-        '<td>' + esc(i.idade) + '</td>' +
-        '<td>' + esc(i.origem) + '</td>' +
-        '<td>' + (wa ? '<a href="' + wa + '" target="_blank" rel="noopener">' + esc(i.whats) + '</a>' : esc(i.whats)) + '</td>' +
-        '<td>' + reais(i.valorCentavos) + '</td>' +
-        '<td>' + pagamento + '</td>' +
+        '<td data-label="Prova">' + esc(PROVAS[i.prova] ? PROVAS[i.prova].nome : i.prova) + '</td>' +
+        '<td data-label="Equipe">' + esc(i.equipe || '—') + '</td>' +
+        '<td data-label="Perna">' + esc(i.ordem || '—') + '</td>' +
+        '<td class="cel-nome" data-label="Nome">' + esc(i.nome) + '</td>' +
+        '<td data-label="Sexo">' + esc(i.sexo) + '</td>' +
+        '<td data-label="Idade">' + esc(i.idade) + '</td>' +
+        '<td data-label="Origem">' + esc(i.origem) + '</td>' +
+        '<td data-label="WhatsApp">' + (wa ? '<a href="' + wa + '" target="_blank" rel="noopener">' + esc(i.whats) + '</a>' : esc(i.whats)) + '</td>' +
+        '<td data-label="Valor">' + reais(i.valorCentavos) + '</td>' +
+        '<td class="cel-pagamento" data-label="Pagamento">' + pagamento + '</td>' +
       '</tr>';
     }).join('');
   }
@@ -946,6 +1079,70 @@
       alert('Não foi possível atualizar. Tente de novo.');
     }
   });
+
+  // ---- atalhos do celular ----
+  // Cada prova da lista já abre o formulário com ela marcada.
+  document.querySelectorAll('[data-prova]').forEach(function(botao){
+    botao.addEventListener('click', function(){
+      if(!$('confirmacao').classList.contains('oculto')) $('novaInscricao').click();
+      const radio = escolhaProva.querySelector('input[value="' + botao.dataset.prova + '"]');
+      if(radio){ radio.checked = true; aoTrocarProva(); }
+      // Vai direto aos campos da prova escolhida; com as inscrições
+      // encerradas, mostra o aviso.
+      const alvo = form.classList.contains('oculto') ? $('inscricao') : $('provaEscolhida');
+      alvo.scrollIntoView({ behavior: reduzMovimento ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+
+  // Mandar a página: no celular abre o menu de compartilhar do aparelho
+  // (WhatsApp incluído); onde não existe, abre o WhatsApp direto.
+  const TEXTO_CONVITE = 'Inauguração da primeira raia de águas abertas em Garopaba, sábado 05/12, no Deck Central. Bora montar a equipe?';
+  function compartilhar(){
+    const url = location.origin + location.pathname;
+    if(navigator.share){
+      navigator.share({ title: document.title, text: TEXTO_CONVITE, url: url }).catch(function(){ /* cancelado */ });
+    } else {
+      window.open('https://wa.me/?text=' + encodeURIComponent(TEXTO_CONVITE + ' ' + url), '_blank', 'noopener');
+    }
+  }
+  $('trocarProva').addEventListener('click', function(){
+    escolhaProva.scrollIntoView({ behavior: reduzMovimento ? 'auto' : 'smooth', block: 'center' });
+    const marcado = escolhaProva.querySelector('input:checked');
+    if(marcado) marcado.focus({ preventScroll: true });
+  });
+  $('compartilhar').addEventListener('click', compartilhar);
+  $('compartilharBarra').addEventListener('click', compartilhar);
+
+  // A barra de baixo só aparece entre o topo e o formulário: não cobre o
+  // botão do topo nem o próprio formulário.
+  if('IntersectionObserver' in window){
+    const barra = $('barra');
+    const vistos = new Set();
+    const vigia = new IntersectionObserver(function(entradas){
+      entradas.forEach(function(e){ if(e.isIntersecting) vistos.add(e.target); else vistos.delete(e.target); });
+      barra.classList.toggle('visivel', vistos.size === 0);
+    });
+    [document.querySelector('.hero'), $('inscricao'), document.querySelector('footer')].forEach(function(el){ vigia.observe(el); });
+
+    // Entrada das seções: título, texto e itens em sequência, uma vez.
+    if(!reduzMovimento){
+      document.documentElement.classList.add('anima');
+      const alvos = document.querySelectorAll('.revela');
+      const porPai = new Map();
+      alvos.forEach(function(el){
+        const pai = el.closest('.bloco') || document.body;
+        const n = porPai.get(pai) || 0;
+        el.style.setProperty('--i', Math.min(n, 6));
+        porPai.set(pai, n + 1);
+      });
+      const revela = new IntersectionObserver(function(entradas){
+        entradas.forEach(function(e){
+          if(e.isIntersecting){ e.target.classList.add('visto'); revela.unobserve(e.target); }
+        });
+      }, { rootMargin: '0px 0px -8% 0px' });
+      alvos.forEach(function(el){ revela.observe(el); });
+    }
+  }
 
 })();
 </script>
