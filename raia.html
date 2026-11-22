@@ -614,21 +614,21 @@
     btnEnviar.disabled = true;
     btnEnviar.textContent = 'Enviando…';
     mostrarMsg('', false);
+    let dados = null;
     try{
       const resposta = await fetch(API_URL + '/inscricoes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(corpo)
       });
-      const dados = await resposta.json().catch(function(){ return {}; });
+      dados = await resposta.json().catch(function(){ return {}; });
       if(!resposta.ok){
+        const falha = dados;
+        dados = null;
         mostrarMsg(resposta.status >= 500
           ? 'Não foi possível enviar agora. Tente de novo.'
-          : (dados.erro || 'Não foi possível enviar.'), true);
-        return;
+          : (falha.erro || 'Não foi possível enviar.'), true);
       }
-      mostrarConfirmacao(dados);
-      if(typeof carregarInscritos === 'function') carregarInscritos();
     }catch(e){
       // Rede caiu: o formulário mantém tudo o que foi digitado.
       mostrarMsg('Não foi possível enviar agora. Tente de novo.', true);
@@ -637,10 +637,19 @@
       btnEnviar.textContent = 'Confirmar inscrição';
       atualizarResumo();
     }
+    // Fora do try: um erro ao montar a confirmação não é falha de rede (a inscrição já foi salva).
+    if(dados){
+      mostrarConfirmacao(dados);
+      if(typeof carregarInscritos === 'function') carregarInscritos();
+    }
   });
 
   $('copiarPix').addEventListener('click', function(){
     const botao = this;
+    if(!navigator.clipboard || !navigator.clipboard.writeText){
+      botao.textContent = 'Selecione e copie';
+      return;
+    }
     navigator.clipboard.writeText($('chavePix').textContent.trim()).then(function(){
       botao.textContent = 'Copiado!';
       setTimeout(function(){ botao.textContent = 'Copiar'; }, 1800);
@@ -651,6 +660,7 @@
 
   $('novaInscricao').addEventListener('click', function(){
     form.reset();
+    atletasEquipe.innerHTML = '';
     $('campoGrupo').classList.add('oculto');
     aoTrocarProva();
     mostrarMsg('', false);
@@ -746,14 +756,23 @@
     $('adminLogin').classList.add('oculto');
     $('adminPainel').classList.remove('oculto');
   }
+  let focoAnterior = null;
   function abrirAdmin(){
+    focoAnterior = document.activeElement;
     admin.classList.add('aberto');
     document.body.style.overflow = 'hidden';
-    if(token){ mostrarPainel(); carregarAdmin(); } else { mostrarLogin(); }
+    if(token){
+      mostrarPainel();
+      carregarAdmin();
+      setTimeout(function(){ $('voltarPagina').focus(); }, 0);
+    } else { mostrarLogin(); }
   }
   function fecharAdmin(){
     admin.classList.remove('aberto');
     document.body.style.overflow = '';
+    const alvo = (focoAnterior && document.contains(focoAnterior)) ? focoAnterior : $('abrirAdmin');
+    focoAnterior = null;
+    alvo.focus();
   }
   // Ao sair, apaga da memória e da tela os telefones carregados: o cenário
   // é celular emprestado.
@@ -808,15 +827,21 @@
   $('filtroProva').addEventListener('change', renderAdmin);
 
   async function carregarAdmin(){
+    const meuToken = token;
     try{
       const resposta = await fetch(API_URL + '/admin/inscricoes', {
-        headers: { 'Authorization': 'Bearer ' + token }
+        headers: { 'Authorization': 'Bearer ' + meuToken }
       });
+      // Se saiu (ou trocou de sessão) durante a espera, não repõe dados na tela.
+      if(!token || token !== meuToken) return;
       if(resposta.status === 401){ deslogar(); return; }
       if(!resposta.ok) throw new Error('Resposta ' + resposta.status);
-      cacheAdmin = await resposta.json();
+      const lista = await resposta.json();
+      if(!token || token !== meuToken) return;
+      cacheAdmin = lista;
       renderAdmin();
     }catch(e){
+      if(!token || token !== meuToken) return;
       console.error('Erro ao carregar o painel', e);
       $('tabelaAdmin').innerHTML = '<tr><td colspan="10">Não foi possível carregar. Tente de novo.</td></tr>';
     }
@@ -869,15 +894,18 @@
     const botao = e.target.closest('.alterna-pago');
     if(!botao) return;
     botao.disabled = true;
+    const meuToken = token;
     try{
       const resposta = await fetch(API_URL + '/admin/inscricoes/' + botao.dataset.id, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + meuToken },
         body: JSON.stringify({ pago: botao.dataset.pago !== '1' })
       });
+      if(!token || token !== meuToken) return;
       if(resposta.status === 401){ deslogar(); return; }
       if(!resposta.ok) throw new Error('Resposta ' + resposta.status);
       const atual = await resposta.json();
+      if(!token || token !== meuToken) return;
       cacheAdmin = cacheAdmin.map(function(i){ return i.id === atual.id ? atual : i; });
       renderAdmin();
       carregarInscritos();
