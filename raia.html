@@ -458,7 +458,8 @@
   <div id="adminPainel" class="oculto">
     <div class="admin-topo">
       <h2 class="titulo">Painel · Inscrições</h2>
-      <div style="display:flex; gap:8px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="botao-sec" id="gerarPdf">Lista do dia (PDF)</button>
         <button type="button" class="botao-sec" id="voltarPagina">Ver página</button>
         <button type="button" class="botao-sec" id="sair">Sair</button>
       </div>
@@ -957,6 +958,93 @@
     $('filtroProva').appendChild(opcao);
   });
   $('filtroProva').addEventListener('change', renderAdmin);
+
+  // Lista do dia: uma página por prova, para imprimir ou salvar em PDF e
+  // controlar presença e pagamento na beira da água. A janela abre já no
+  // clique (antes do fetch) para o bloqueador de pop-up não barrar.
+  function situacaoPagamento(i){
+    if(i.cobertoPor) return 'Coberto (' + (PROVAS[i.cobertoProva] ? PROVAS[i.cobertoProva].nome : i.cobertoProva) + ')';
+    if(i.isento) return 'Isento';
+    return i.pago ? 'Pago ✓' : '<span class="pendente">PENDENTE ' + reais(i.valorCentavos) + '</span>';
+  }
+
+  function linhaPdf(i, comPerna){
+    return '<tr><td class="cx"><input type="checkbox" class="chk-presenca"></td>' + (comPerna ? '<td>' + esc(i.ordem) + '</td>' : '') +
+      '<td>' + esc(i.nome) + '</td><td>' + esc(i.sexo) + '</td><td>' + esc(i.idade) + '</td>' +
+      '<td>' + esc(i.whats) + '</td><td class="pag">' + situacaoPagamento(i) + '</td></tr>';
+  }
+
+  function montarPdf(lista){
+    const agora = new Date().toLocaleString('pt-BR');
+    const totalGeral = lista.length;
+    const totalPendentes = lista.filter(function(i){ return !i.pago && !i.isento && !i.cobertoPor; }).length;
+    const totalIsentos = lista.filter(function(i){ return i.isento; }).length;
+    const totalCobertos = lista.filter(function(i){ return i.cobertoPor; }).length;
+    const totalPagos = lista.filter(function(i){ return i.pago && !i.isento && !i.cobertoPor; }).length;
+    let resumo = '', secoes = '';
+    Object.keys(PROVAS).forEach(function(codigo){
+      const daProva = lista.filter(function(i){ return i.prova === codigo; });
+      if(!daProva.length) return;
+      const emEquipe = PROVAS[codigo].tipo === 'equipe';
+      const pendentes = daProva.filter(function(i){ return !i.pago && !i.isento && !i.cobertoPor; }).length;
+      const pagos = daProva.filter(function(i){ return i.pago && !i.isento && !i.cobertoPor; }).length;
+      const isentos = daProva.filter(function(i){ return i.isento; }).length;
+      const cobertos = daProva.filter(function(i){ return i.cobertoPor; }).length;
+      const cab = '<tr><th class="cx">✔</th>' + (emEquipe ? '<th>#</th>' : '') + '<th>Nome</th><th>Sexo</th><th>Idade</th><th>WhatsApp</th><th class="pag">Pagamento</th></tr>';
+      let corpo = '';
+      if(emEquipe){
+        const equipes = {}, ordem = [];
+        daProva.forEach(function(i){
+          if(!equipes[i.equipeId]){ equipes[i.equipeId] = { nome: i.equipe, atletas: [] }; ordem.push(i.equipeId); }
+          equipes[i.equipeId].atletas.push(i);
+        });
+        ordem.forEach(function(id){
+          const eq = equipes[id];
+          eq.atletas.sort(function(a, b){ return a.ordem - b.ordem; });
+          corpo += '<tr class="eq"><td colspan="7"><strong>Equipe: ' + esc(eq.nome) + '</strong></td></tr>' +
+            eq.atletas.map(function(a){ return linhaPdf(a, true); }).join('');
+        });
+      } else {
+        daProva.slice().sort(function(a, b){ return a.nome.localeCompare(b.nome, 'pt-BR'); })
+          .forEach(function(a){ corpo += linhaPdf(a, false); });
+      }
+      const qtd = daProva.length + (daProva.length === 1 ? ' atleta' : ' atletas');
+      resumo += '<tr><td>' + esc(PROVAS[codigo].nome) + '</td><td>' + qtd + '</td><td><span class="pendente">' + pendentes + '</span> pend.</td><td>' + pagos + ' pagos</td><td>' + isentos + ' isentos</td><td>' + cobertos + ' cobertos</td></tr>';
+      secoes += '<section><h2>' + esc(PROVAS[codigo].nome) + ' <small>' + qtd + (pendentes ? ' · <span class="pendente">' + pendentes + ' pendente(s)</span>' : '') + '</small></h2>' +
+        '<table><thead>' + cab + '</thead><tbody>' + corpo + '</tbody></table></section>';
+    });
+    return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+      '<title>Inscritos por prova - Raia 05/12</title><style>' +
+      '*{box-sizing:border-box}body{font:12px/1.3 system-ui,sans-serif;color:#111;margin:12mm}' +
+      'h1{font-size:22px;margin:0 0 2px;font-weight:800;letter-spacing:.5px}.sub{margin:0 0 10px;color:#444;font-size:13px}' +
+      'h2{font-size:15px;margin:18px 0 6px;padding-bottom:3px;border-bottom:2px solid #f96203}h2 small{font-size:12px;font-weight:400;color:#666}' +
+      'section{break-before:page;margin-top:16px}table{width:100%;border-collapse:collapse;font-size:11px}' +
+      'th,td{border:1px solid #ccc;padding:4px 5px;text-align:left;vertical-align:top}th{background:#f5f5f5;font-weight:700}' +
+      '.cx{width:22px;text-align:center}.pag{white-space:nowrap}.eq td{background:#fafafa;font-weight:700}' +
+      'tr{break-inside:avoid}.pendente{color:#c00;font-weight:700}.chk-presenca{transform:scale(1.2);accent-color:#f96203}' +
+      '.resumo{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 10px;font-size:13px}.resumo div{background:#f5f5f5;padding:6px 10px;border-radius:4px}' +
+      '.resumo b{color:#f96203}.totais{margin-bottom:10px;padding:8px 12px;background:#fffbe6;border:1px solid #f96203;border-radius:4px}' +
+      '.np{margin:0 0 10px;padding:10px 16px;font-size:14px;font-weight:700;background:#f96203;color:#fff;border:none;border-radius:4px;cursor:pointer}' +
+      '@media print{.np{display:none}}@page{size:A4;margin:10mm}' +
+      '</style></head><body><button class="np" onclick="print()">Salvar como PDF / Imprimir</button>' +
+      '<h1>Inauguração da Raia · Garopaba · 05/12/2026</h1><p class="sub">Lista de presença e pagamento · gerada em ' + esc(agora) + ' · ✔ = presente</p>' +
+      '<div class="totais"><strong>Total:</strong> ' + totalGeral + ' inscritos · <b>' + totalPagos + '</b> pagos · <span class="pendente"><b>' + totalPendentes + '</b> pendentes</span> · <b>' + totalIsentos + '</b> isentos · <b>' + totalCobertos + '</b> cobertos</div>' +
+      '<table><thead><tr><th>Prova</th><th>Inscritos</th><th>Pendentes</th><th>Pagos</th><th>Isentos</th><th>Cobertos</th></tr></thead><tbody>' +
+      (resumo || '<tr><td colspan="6">Nenhuma inscrição.</td></tr>') + '</tbody></table>' + secoes + '</body></html>';
+  }
+
+  $('gerarPdf').addEventListener('click', async function(){
+    const janela = window.open('', '_blank');
+    if(!janela){ alert('Libere pop-ups para este site e tente de novo.'); return; }
+    janela.document.write('<p style="font:16px Arial;margin:16px">Gerando a lista…</p>');
+    await carregarAdmin(); // dados frescos; um 401 já devolve ao login
+    if(!token){ janela.close(); return; }
+    janela.document.open();
+    janela.document.write(montarPdf(cacheAdmin));
+    janela.document.close();
+    janela.focus();
+    setTimeout(function(){ janela.print(); }, 400);
+  });
 
   async function carregarAdmin(){
     const meuToken = token;
