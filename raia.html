@@ -977,6 +977,7 @@
   function montarPdf(lista){
     const agora = new Date().toLocaleString('pt-BR');
     const totalGeral = lista.length;
+    const totalUnicos = chavesUnicas(lista);
     const totalPendentes = lista.filter(function(i){ return !i.pago && !i.isento && !i.cobertoPor; }).length;
     const totalIsentos = lista.filter(function(i){ return i.isento; }).length;
     const totalCobertos = lista.filter(function(i){ return i.cobertoPor; }).length;
@@ -1008,8 +1009,9 @@
         daProva.slice().sort(function(a, b){ return a.nome.localeCompare(b.nome, 'pt-BR'); })
           .forEach(function(a){ corpo += linhaPdf(a, false); });
       }
-      const qtd = daProva.length + (daProva.length === 1 ? ' atleta' : ' atletas');
-      resumo += '<tr><td>' + esc(PROVAS[codigo].nome) + '</td><td>' + qtd + '</td><td><span class="pendente">' + pendentes + '</span> pend.</td><td>' + pagos + ' pagos</td><td>' + isentos + ' isentos</td><td>' + cobertos + ' cobertos</td></tr>';
+      const qtd = daProva.length + (daProva.length === 1 ? ' insc.' : ' insc.');
+      const unicosProva = chavesUnicas(daProva);
+      resumo += '<tr><td>' + esc(PROVAS[codigo].nome) + '</td><td>' + qtd + ' · ' + unicosProva + ' atletas</td><td><span class="pendente">' + pendentes + '</span> pend.</td><td>' + pagos + ' pagos</td><td>' + isentos + ' isentos</td><td>' + cobertos + ' cobertos</td></tr>';
       secoes += '<section><h2>' + esc(PROVAS[codigo].nome) + ' <small>' + qtd + (pendentes ? ' · <span class="pendente">' + pendentes + ' pendente(s)</span>' : '') + '</small></h2>' +
         '<table><thead>' + cab + '</thead><tbody>' + corpo + '</tbody></table></section>';
     });
@@ -1032,7 +1034,7 @@
       '@media print{.np{display:none}.chk-presenca{-webkit-print-color-adjust:exact;print-color-adjust:exact}}@page{size:A4;margin:12mm}' +
       '</style></head><body><button class="np" onclick="print()">Salvar como PDF / Imprimir</button>' +
       '<h1>Inauguração da Raia · Garopaba · 05/12/2026</h1><p class="sub">Lista de presença e pagamento · gerada em ' + esc(agora) + ' · ✔ = presente</p>' +
-      '<div class="totais"><strong>Total:</strong> ' + totalGeral + ' inscritos · <b>' + totalPagos + '</b> pagos · <span class="pendente"><b>' + totalPendentes + '</b> pendentes</span> · <b>' + totalIsentos + '</b> isentos · <b>' + totalCobertos + '</b> cobertos</div>' +
+      '<div class="totais"><strong>Total:</strong> ' + totalGeral + ' inscrições · <b>' + totalUnicos + '</b> atletas únicos · <b>' + totalPagos + '</b> pagos · <span class="pendente"><b>' + totalPendentes + '</b> pendentes</span> · <b>' + totalIsentos + '</b> isentos · <b>' + totalCobertos + '</b> cobertos</div>' +
       '<table class="resumo-table"><thead><tr><th>Prova</th><th>Inscritos</th><th>Pendentes</th><th>Pagos</th><th>Isentos</th><th>Cobertos</th></tr></thead><tbody>' +
       (resumo || '<tr><td colspan="6">Nenhuma inscrição.</td></tr>') + '</tbody></table>' + secoes + '</body></html>';
   }
@@ -1076,16 +1078,27 @@
     return digitos.length >= 10 ? 'https://wa.me/55' + digitos : '';
   }
 
+  function chavesUnicas(lista){
+    const vistos = new Set();
+    let unicos = 0;
+    lista.forEach(function(i){
+      const chave = i.cpf || i.email || i.whats || i.id;
+      if(chave && !vistos.has(chave)){ vistos.add(chave); unicos++; }
+    });
+    return unicos;
+  }
+
   function renderAdmin(){
     const filtro = $('filtroProva').value;
     const linhas = filtro ? cacheAdmin.filter(function(i){ return i.prova === filtro; }) : cacheAdmin;
+    const unicos = chavesUnicas(linhas);
     let recebido = 0, aReceber = 0, isentos = 0;
     linhas.forEach(function(i){
       if(i.isento){ isentos++; return; }
       if(i.pago) recebido += i.valorCentavos; else aReceber += i.valorCentavos;
     });
     $('totais').innerHTML =
-      '<div><b>' + linhas.length + '</b>atletas</div>' +
+      '<div><b>' + linhas.length + '</b>inscrições · <b>' + unicos + '</b>atletas únicos</div>' +
       '<div><b>' + reais(recebido) + '</b>recebido</div>' +
       '<div><b>' + reais(aReceber) + '</b>a receber</div>' +
       '<div><b>' + isentos + '</b>isentos</div>';
