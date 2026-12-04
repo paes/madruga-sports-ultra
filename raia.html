@@ -1082,7 +1082,9 @@
     const vistos = new Set();
     let unicos = 0;
     lista.forEach(function(i){
-      const chave = i.cpf || i.email || i.whats || i.id;
+      // Mesma identidade do backend (nome normalizado + nascimento). O
+      // WhatsApp não serve: numa equipe é um só, o do responsável.
+      const chave = i.nascimento ? normalizar(i.nome) + '|' + i.nascimento : 'id:' + i.id;
       if(chave && !vistos.has(chave)){ vistos.add(chave); unicos++; }
     });
     return unicos;
